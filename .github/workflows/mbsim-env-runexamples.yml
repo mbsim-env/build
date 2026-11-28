@@ -79,7 +79,7 @@ jobs:
         run: echo ***df*** && df && echo ***free*** && free && echo ***cpu*** && grep -m 1 "model name" /proc/cpuinfo && grep -e processor -e "pyhsical id" -e siblings -e "core id" /proc/cpuinfo | sed -e 's|$|; |' | tr '\n' ' ' | sed -re "s+;  processor+\nprocessor+g" && echo
       - name: "Artifact: download zip of prefix and coverage-files"
         if: ${{inputs.downloadArtifactLocalLcov}}
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: mbsim-env-local-cov.7z
           path: ${{github.workspace}}
@@ -91,7 +91,7 @@ jobs:
           chmod -R 777 ${{github.workspace}}/mbsim-env # the docker user id is different than the current user id
       - name: "Artifact: download lcov-files"
         if: ${{inputs.downloadArtifactLcovdata}}
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           path: ${{github.workspace}}/mbsim-env/local
           pattern: mbsim-env-covdata-${{inputs.id}}-*
