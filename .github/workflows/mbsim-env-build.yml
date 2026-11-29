@@ -139,16 +139,16 @@ jobs:
           print("jobs.build.steps.whatToDo.outputs.data:\n"+json.dumps(data, indent=2))
           with open(r"${{github.output}}", "at") as o:
             print("data="+json.dumps(data), file=o)
-      - name: "Maximize disk space (remove unwanted pre-installed software) [Linux]"
-        if: ${{!fromJson(steps.whatToDo.outputs.data).skip && startsWith(matrix.data.os.runsOn, 'ubuntu')}}
-        run: |
-          BEFORE=$(df --output=used / | tail -n 1)
-          #echo "Remove .NET (~1GB/~3sec)" && sudo rm -rf /usr/share/dotnet
-          echo "Remove Android (~12GB/70sec)" && sudo rm -rf /usr/local/lib/android
-          echo "Remove CodeQL (~8GB/1sec)" && sudo rm -rf /opt/hostedtoolcache/CodeQL
-          #echo "Remove Docker images (~4GB/15sec)" && sudo docker image prune --all --force > /dev/null
-          AFTER=$(df --output=used / | tail -n 1)
-          echo "$[($BEFORE-$AFTER)/1000000]GB freed"
+      #- name: "Maximize disk space (remove unwanted pre-installed software) [Linux]"
+      #  if: ${{!fromJson(steps.whatToDo.outputs.data).skip && startsWith(matrix.data.os.runsOn, 'ubuntu')}}
+      #  run: |
+      #    BEFORE=$(df --output=used / | tail -n 1)
+      #    #echo "Remove .NET (~1GB/~3sec)" && sudo rm -rf /usr/share/dotnet
+      #    echo "Remove Android (~12GB/70sec)" && sudo rm -rf /usr/local/lib/android
+      #    echo "Remove CodeQL (~8GB/1sec)" && sudo rm -rf /opt/hostedtoolcache/CodeQL
+      #    #echo "Remove Docker images (~4GB/15sec)" && sudo docker image prune --all --force > /dev/null
+      #    AFTER=$(df --output=used / | tail -n 1)
+      #    echo "$[($BEFORE-$AFTER)/1000000]GB freed"
       - name: "Dump resources"
         if: ${{!fromJson(steps.whatToDo.outputs.data).skip}}
         shell: python
@@ -273,7 +273,7 @@ jobs:
         run: >
           (cd ${{github.workspace}}/mbsim-env/ && find -name "*.gcda" >  ${{github.workspace}}/local-cov.files);
           (cd ${{github.workspace}}/mbsim-env/ && find -name "*.gcno" >> ${{github.workspace}}/local-cov.files);
-          (cd ${{github.workspace}}/mbsim-env/ && 7z a -spf ${{github.workspace}}/mbsim-env-local-cov.7z
+          (cd ${{github.workspace}}/mbsim-env/ && 7z a -mx1 -spf ${{github.workspace}}/mbsim-env-local-cov.7z
           local/ @${{github.workspace}}/local-cov.files);
           rm -f ${{github.workspace}}/local-cov.files
       - name: "Artifact: upload zip of prefix and coverage-files"
