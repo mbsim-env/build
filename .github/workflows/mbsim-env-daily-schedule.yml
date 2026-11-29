@@ -268,6 +268,7 @@ jobs:
       - name: "Dump resources"
         run: echo ***df*** && df && echo ***free*** && free && echo ***cpu*** && grep -m 1 "model name" /proc/cpuinfo && grep -e processor -e "pyhsical id" -e siblings -e "core id" /proc/cpuinfo | sed -e 's|$|; |' | tr '\n' ' ' | sed -re "s+;  processor+\nprocessor+g" && echo
       - name: "Docker: pull image"
+        # this is slow but not due to download speed from dockerhub its slow because docker load is already slow
         run: docker image pull mbsimenv/builddoc:${{env.MBSIMENVTAGNAME}}
       - name: "Docker: run container"
         run: >
