@@ -64,10 +64,10 @@ RUN pip3 install --break-system-packages django-octicons==1.0.2 fmpy==0.3.22
 
 RUN mkdir /3rdparty
 
-#mfmf # install using npm
-#mfmf WORKDIR /3rdparty
-#mfmf RUN npm install mathjax-node@2.1
-#mfmf ENV NODE_PATH=/3rdparty/node_modules
+# install using npm
+WORKDIR /3rdparty
+RUN NODE_OPTIONS="--dns-result-order=ipv4first" npm install mathjax-node@2.1
+ENV NODE_PATH=/3rdparty/node_modules
 
 # nu-html
 ARG NUHTMLVERSION=20.6.30
