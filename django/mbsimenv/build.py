@@ -877,8 +877,11 @@ def check(tool):
     run=1
     # check
     print("RUNNING check\n", file=checkFD); checkFD.flush()
-    if existsTarget(tool, "check"):
-      if base.helper.subprocessCall(buildCmd+["-k"]+([] if not cmake else [str(1000000)])+["-j", str(args.j), "check"], checkFD)==0:
+    checkTarget = "test" if cmake and existsTarget(tool, "test") else "check"
+    if existsTarget(tool, checkTarget):
+      env = os.environ.copy()
+      env["CTEST_PARALLEL_LEVEL"] = str(args.j)
+      if base.helper.subprocessCall(buildCmd+["-k"]+([] if not cmake else [str(1000000)])+["-j", str(args.j), checkTarget], checkFD, env=env)==0:
         result="done"
       else:
         result="failed"
