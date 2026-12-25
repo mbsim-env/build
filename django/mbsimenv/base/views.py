@@ -2,7 +2,7 @@ import django
 import json
 import functools
 import base
-import importlib
+import django.apps
 import mimetypes
 import octicons
 import allauth
@@ -86,27 +86,67 @@ def getRobotsStr():
 def robotsTXT(request):
   return django.http.HttpResponse(getRobotsStr(), content_type="text/plain")
 
+# Explicit allowlist of database text fields which may be displayed/downloaded through
+# the generic base views. Never expose arbitrary models/fields here (e.g. user or token data).
+ALLOWED_TEXT_FIELDS=frozenset({
+  ("builds", "Run", "distributionOutput"),
+  ("builds", "Repos", "updateOutput"),
+  ("builds", "Tool", "configureOutput"),
+  ("builds", "Tool", "makeOutput"),
+  ("builds", "Tool", "makeCheckOutput"),
+  ("builds", "Tool", "docOutput"),
+  ("builds", "Tool", "xmldocOutput"),
+  ("runexamples", "Run", "coverageOutput"),
+  ("runexamples", "Example", "runOutput"),
+  ("runexamples", "Example", "guiTestOpenmbvOutput"),
+  ("runexamples", "Example", "guiTestHdf5serieOutput"),
+  ("runexamples", "Example", "guiTestMbsimguiOutput"),
+  ("runexamples", "XMLOutput", "resultOutput"),
+  ("service", "Manual", "resultOutput"),
+  ("service", "Info", "longInfo"),
+})
+
+# Explicit allowlist of database FileFields which may be downloaded through the generic base view.
+ALLOWED_FILE_FIELDS=frozenset({
+  ("service", "Manual", "manualFile"),
+  ("runexamples", "ExampleStaticReference", "h5File"),
+})
+
+def getAllowedDBObject(allowedFields, app, model, id, field):
+  if (app, model, field) not in allowedFields:
+    raise django.http.Http404
+  modelClass=django.apps.apps.get_model(app, model)
+  if modelClass is None:
+    raise django.http.Http404
+  try:
+    return modelClass.objects.get(id=id)
+  except (modelClass.DoesNotExist, ValueError, TypeError):
+    raise django.http.Http404
+
 # displays a TextField of a build dataset
 class TextFieldFromDB(Base):
   template_name='base/textFieldFromDB.html'
   def get_context_data(self, **kwargs):
     context=super().get_context_data(**kwargs)
     context["navbar"]["buildsystem"]=True
-    data=importlib.import_module(kwargs["app"]).models.__getattribute__(kwargs["model"]).\
-         objects.get(id=kwargs["id"]).__getattribute__(kwargs["field"])
-    context["data"]=data
+    obj=getAllowedDBObject(ALLOWED_TEXT_FIELDS, kwargs["app"], kwargs["model"], kwargs["id"], kwargs["field"])
+    context["data"]=getattr(obj, kwargs["field"])
     return context
 # download a TextField of a build dataset
 def textFieldFromDBDownload(request, app, model, id, field):
-  data=importlib.import_module(app).models.__getattribute__(model).objects.get(id=id).__getattribute__(field)
+  obj=getAllowedDBObject(ALLOWED_TEXT_FIELDS, app, model, id, field)
+  data=getattr(obj, field)
   response=django.http.HttpResponse(data, content_type='text/plain')
   response['Content-Disposition']='attachment; filename="'+app+"_"+model+"_"+str(id)+"_"+field+'.txt"'
   return response
 
 # download a file from the db
 def fileDownloadFromDB(request, app, model, id, field):
-  obj=importlib.import_module(app).models.__getattribute__(model).objects.get(id=id)
-  f=obj.__getattribute__(field).open("rb")
+  obj=getAllowedDBObject(ALLOWED_FILE_FIELDS, app, model, id, field)
+  fieldFile=getattr(obj, field)
+  if not fieldFile:
+    raise django.http.Http404
+  f=fieldFile.open("rb")
   name=getattr(obj, field+"Name")
   return django.http.FileResponse(f, as_attachment=True, filename=name)
 
