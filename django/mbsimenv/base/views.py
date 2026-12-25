@@ -1,8 +1,9 @@
 import django
+import django.apps
+import django.core.exceptions
 import json
 import functools
 import base
-import django.apps
 import mimetypes
 import octicons
 import allauth
@@ -150,9 +151,22 @@ def fileDownloadFromDB(request, app, model, id, field):
   name=getattr(obj, field+"Name")
   return django.http.FileResponse(f, as_attachment=True, filename=name)
 
+def validateMediaName(name):
+  # Storage names must be relative POSIX-style paths inside the media root.
+  if not isinstance(name, str) or not name or "\x00" in name or "\\" in name or name.startswith("/"):
+    raise django.core.exceptions.SuspiciousFileOperation("Invalid media file name.")
+  parts=name.split("/")
+  if any(part in ("", ".", "..") for part in parts):
+    raise django.core.exceptions.SuspiciousFileOperation("Invalid media file name.")
+  return name
+
 # download a file from the db media
 def fileDownloadFromDBMedia(request, name):
-  f=django.core.files.storage.default_storage.open(name, "rb")
+  try:
+    name=validateMediaName(name)
+    f=django.core.files.storage.default_storage.open(name, "rb")
+  except (OSError, django.core.exceptions.SuspiciousFileOperation):
+    raise django.http.Http404
   return django.http.FileResponse(f, as_attachment=True, filename=os.path.basename(name))
 
 # the impresusm page

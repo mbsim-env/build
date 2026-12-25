@@ -1,6 +1,18 @@
 import django
-import os
+import posixpath
 import paramiko
+from django.core.exceptions import SuspiciousFileOperation
+
+
+def validateStorageName(name):
+  # Storage names must be relative POSIX-style paths without traversal components.
+  if not isinstance(name, str) or not name or "\x00" in name or "\\" in name or name.startswith("/"):
+    raise SuspiciousFileOperation("Invalid storage name.")
+  parts=name.split("/")
+  if any(part in ("", ".", "..") for part in parts):
+    raise SuspiciousFileOperation("Invalid storage name.")
+  return name
+
 
 class SimpleSFTPStorage(django.core.files.storage.Storage):
 
@@ -34,33 +46,45 @@ class SimpleSFTPStorage(django.core.files.storage.Storage):
         self.sftp=self.client.open_sftp()
       try:
         return func(self, *args, **kwargs)
+      except (SuspiciousFileOperation, FileNotFoundError, IsADirectoryError, PermissionError):
+        raise
       except:
         try:
           reconnect(self)
           return func(self, *args, **kwargs)
+        except (SuspiciousFileOperation, FileNotFoundError, IsADirectoryError, PermissionError):
+          raise
         except:
           reconnect(self)
           return func(self, *args, **kwargs)
     return wrapper
 
+  def _remotePath(self, name):
+    name=validateStorageName(name)
+    root=posixpath.normpath(self.params["root"])
+    remotePath=posixpath.join(root, name)
+    if root!="/" and not remotePath.startswith(root+"/"):
+      raise SuspiciousFileOperation("Storage path escapes the storage root.")
+    return remotePath
+
   @_connectOnDemandHandler
   def _open(self, name, mode='rb'):
+    remotePath=self._remotePath(name)
     if "w" in mode:
       self.delete(name) # needed since paramiko may fail if this is not done
-    remotePath=os.path.join(self.params["root"], name)
     try:
       fileSize=self.sftp.stat(remotePath).st_size
     except FileNotFoundError:
       fileSize=None
     f=self.sftp.open(remotePath, mode)
-    f.prefetch(fileSize)
+    if fileSize is not None:
+      f.prefetch(fileSize)
     f.set_pipelined(True)
     return f
 
   @_connectOnDemandHandler
   def _save(self, name, content):
-    remotePath=os.path.join(self.params["root"], name)
-    with self._open(remotePath, "wb") as fo:
+    with self._open(name, "wb") as fo:
       while True:
         data=content.read(32768)
         if len(data)==0:
@@ -70,7 +94,7 @@ class SimpleSFTPStorage(django.core.files.storage.Storage):
 
   @_connectOnDemandHandler
   def delete(self, name):
-    remotePath=os.path.join(self.params["root"], name)
+    remotePath=self._remotePath(name)
     try:
       self.sftp.remove(remotePath)
     except FileNotFoundError:
@@ -78,12 +102,12 @@ class SimpleSFTPStorage(django.core.files.storage.Storage):
 
   @_connectOnDemandHandler
   def size(self, name):
-    remotePath=os.path.join(self.params["root"], name)
+    remotePath=self._remotePath(name)
     return self.sftp.stat(remotePath).st_size
 
   @_connectOnDemandHandler
   def exists(self, name):
-    remotePath=os.path.join(self.params["root"], name)
+    remotePath=self._remotePath(name)
     try:
       self.sftp.stat(remotePath)
       return True
@@ -92,4 +116,4 @@ class SimpleSFTPStorage(django.core.files.storage.Storage):
 
   def url(self, name):
     # just to enable the django admin page
-    return django.urls.reverse("base:fileDownloadFromDBMedia", args=[name])
+    return django.urls.reverse("base:fileDownloadFromDBMedia", args=[validateStorageName(name)])
