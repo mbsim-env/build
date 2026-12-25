@@ -508,6 +508,29 @@ def checkValidUser(request):
     return django.http.HttpResponseForbidden()
   return django.http.HttpResponse()
 
+# Validate that a URL points to a GitHub organization private Atom feed.
+# This prevents using the feed filter as an SSRF proxy for arbitrary URLs.
+def validateGithubFeedURL(url):
+  if not isinstance(url, str) or not url or "\\" in url or any(ord(c)<0x20 for c in url):
+    raise ValueError("Invalid GitHub feed URL.")
+  parsed=urllib.parse.urlsplit(url)
+  if parsed.scheme!="https" or parsed.netloc.lower() not in ("github.com", "github.com:443"):
+    raise ValueError("Only https://github.com feed URLs are allowed.")
+  if parsed.username is not None or parsed.password is not None or parsed.fragment:
+    raise ValueError("Invalid GitHub feed URL.")
+  try:
+    port=parsed.port
+  except ValueError:
+    raise ValueError("Invalid GitHub feed URL.")
+  if port not in (None, 443):
+    raise ValueError("Invalid GitHub feed URL.")
+  parts=parsed.path.split("/")
+  if len(parts)!=4 or parts[0]!="" or parts[1]!="organizations" or \
+     not parts[2] or not parts[3].endswith(".private.atom") or parts[3]==".private.atom" or \
+     any(part in (".", "..") for part in parts[2:]):
+    raise ValueError("Only GitHub organization private Atom feed URLs are allowed.")
+  return url
+
 # this URL need a query string of the format ?url=URL&username=USERNAME
 # It gets the atom github feed from the url URL and removes every entries which have "author" set to USERNAME.
 # This filtered atom feed is retunred than.
@@ -517,6 +540,10 @@ def filterGithubFeed(request):
   # get query data
   url=request.GET["url"]
   username=request.GET["username"]
+  try:
+    url=validateGithubFeedURL(url)
+  except ValueError as e:
+    return django.http.HttpResponseBadRequest(str(e))
   # get original feed
   response=requests.get(url)
   if response.status_code!=200:
