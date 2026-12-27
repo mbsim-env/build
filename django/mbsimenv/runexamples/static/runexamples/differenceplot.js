@@ -1,5 +1,5 @@
 function loadDifferencePlot(url) {
-  ajaxCall(url, {}, function(result) {
+  ajaxGet(url, function(result) {
     // done
 
     if(result.hasOwnProperty("reference")) {

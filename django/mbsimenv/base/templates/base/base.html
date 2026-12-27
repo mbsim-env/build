@@ -76,7 +76,10 @@
                 <strong>{{ view.request.user.username }}</strong><br/>
                 <i>{{ view.request.user.first_name }} {{ view.request.user.last_name }}</i></span>
                 <a class="dropdown-item" href="{% url "base_userprofile" %}">{% octicon "person" height="22" %} User profile</a>
-                <a class="dropdown-item" href="{% url "account_logout" %}">{% octicon "sign-out" height="22" %} Log out</a>
+                <form method="post" action="{% url "account_logout" %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item">{% octicon "sign-out" height="22" %} Log out</button>
+                </form>
               </div>
             </li>
           {% else %}

@@ -1,5 +1,7 @@
 import django
 import django.shortcuts
+import django.views.decorators.csrf
+from django.views.decorators.http import require_POST, require_safe
 import django.utils.html
 import builds
 import base.helper
@@ -18,6 +20,7 @@ from octicons.templatetags.octicons import octicon
 from django.db.models import Q
 
 # maps the current url to the proper run id url (without forwarding to keep the URL in the browser)
+@require_safe
 def currentBuildtypeBranch(request, buildtype, fmatvecBranch, hdf5serieBranch, openmbvBranch, mbsimBranch):
   run=builds.models.Run.objects.getCurrent(buildtype, fmatvecBranch, hdf5serieBranch, openmbvBranch, mbsimBranch)
   return Run.as_view()(request, id=run.id)
@@ -31,6 +34,8 @@ class Run(base.views.Base):
     self.run=builds.models.Run.objects.get(id=self.kwargs["id"])
 
   def dispatch(self, request, *args, **kwargs):
+    if request.method not in ("GET", "HEAD"):
+      return self.http_method_not_allowed(request, *args, **kwargs)
     if "next" in self.request.GET:
       return django.shortcuts.redirect('builds:run', self.run.getNext().id)
     if "previous" in self.request.GET:
@@ -243,6 +248,7 @@ class DataTableTool(base.views.DataTable):
     return "table-success" if ds.xmldocOK else "table-danger"
 
 # release a distribution
+@require_POST
 def releaseDistribution(request, run_id):
   import github
   # prepare the cache for github access
@@ -359,15 +365,19 @@ def releaseDistribution(request, run_id):
 
   return django.http.HttpResponse()
 
+@require_safe
 def runDistributionFileBuildtypeBranch(request, buildtype, fmatvecBranch, hdf5serieBranch, openmbvBranch, mbsimBranch):
   run=builds.models.Run.objects.getCurrent(buildtype, fmatvecBranch, hdf5serieBranch, openmbvBranch, mbsimBranch)
   return django.http.FileResponse(run.distributionFile, as_attachment=True, filename=run.distributionFileName)
+@require_safe
 def runDistributionDebugFileBuildtypeBranch(request, buildtype, fmatvecBranch, hdf5serieBranch, openmbvBranch, mbsimBranch):
   run=builds.models.Run.objects.getCurrent(buildtype, fmatvecBranch, hdf5serieBranch, openmbvBranch, mbsimBranch)
   return django.http.FileResponse(run.distributionDebugFile, as_attachment=True, filename=run.distributionDebugFileName)
+@require_safe
 def runDistributionFileID(request, id):
   run=builds.models.Run.objects.get(id=id)
   return django.http.FileResponse(run.distributionFile, as_attachment=True, filename=run.distributionFileName)
+@require_safe
 def runDistributionDebugFileID(request, id):
   run=builds.models.Run.objects.get(id=id)
   return django.http.FileResponse(run.distributionDebugFile, as_attachment=True, filename=run.distributionDebugFileName)
@@ -375,6 +385,8 @@ def runDistributionDebugFileID(request, id):
 # create a new Run object which is unique wrt buildtype, executorID and git SHA IDs
 # returns the integer runID of the new unique Run object or None as runID if no unique Run object could be created
 # This is only useful for early checked of skipped builds without the need for the mbsimenv/build docker image
+@django.views.decorators.csrf.csrf_exempt
+@require_POST
 def createUniqueRunID(request, buildtype, executorID, fmatvecSHA, hdf5serieSHA, openmbvSHA, mbsimSHA,
                       fmatvecTriggered, hdf5serieTriggered, openmbvTriggered, mbsimTriggered):
   # check access token

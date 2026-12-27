@@ -1,5 +1,6 @@
 import django
 import django.contrib.syndication.views
+from django.views.decorators.http import require_POST, require_safe
 import django.utils.html
 import base
 import runexamples
@@ -45,6 +46,7 @@ def getColor(text):
     return "#777"
 
 # a svg badge with the number of all examples
+@require_safe
 def currentBuildNrAll(request, buildtype):
   run=builds.models.Run.objects.getCurrent(buildtype, "master", "master", "master", "master")
   if run is None:
@@ -56,6 +58,7 @@ def currentBuildNrAll(request, buildtype):
   return django.shortcuts.render(request, 'service/nrbadge.svg', context, content_type="image/svg+xml")
 
 # a svg badge with the number of failed examples
+@require_safe
 def currentBuildNrFailed(request, buildtype):
   run=builds.models.Run.objects.getCurrent(buildtype, "master", "master", "master", "master")
   if run is None:
@@ -68,6 +71,7 @@ def currentBuildNrFailed(request, buildtype):
   return django.shortcuts.render(request, 'service/nrbadge.svg', context, content_type="image/svg+xml")
 
 # a svg badge with the number of all examples
+@require_safe
 def currentRunexampleNrAll(request, buildtype):
   run=runexamples.models.Run.objects.getCurrent(buildtype, "master", "master", "master", "master")
   if run is None:
@@ -79,6 +83,7 @@ def currentRunexampleNrAll(request, buildtype):
   return django.shortcuts.render(request, 'service/nrbadge.svg', context, content_type="image/svg+xml")
 
 # a svg badge with the number of failed examples
+@require_safe
 def currentRunexampleNrFailed(request, buildtype):
   run=runexamples.models.Run.objects.getCurrent(buildtype, "master", "master", "master", "master")
   if run is None:
@@ -91,6 +96,7 @@ def currentRunexampleNrFailed(request, buildtype):
   return django.shortcuts.render(request, 'service/nrbadge.svg', context, content_type="image/svg+xml")
 
 # a svg badge with the coverage rate
+@require_safe
 def currentCoverageRate(request, buildtype):
   run=runexamples.models.Run.objects.getCurrent(buildtype, "master", "master", "master", "master")
   if run is None:
@@ -162,6 +168,7 @@ class DataTableEditBranches(base.views.DataTable):
     return self._colData_Branch(ds, "mbsim")
 
 # response to ajax requests -> output repository branches
+@require_safe
 def repoBranches(request):
   # prepare the cache for github access
   gh=base.helper.GithubCache(request)
@@ -184,6 +191,7 @@ def repoBranches(request):
   return django.http.JsonResponse(res, json_dumps_params={"indent": 2})
 
 # return all current branch combinations as json
+@require_safe
 def getBranchCombination(request, model):
   res=[]
   for b in getattr(service.models, model).objects.all():
@@ -195,6 +203,7 @@ def getBranchCombination(request, model):
   return django.http.JsonResponse({"data": res}, json_dumps_params={"indent": 2})
 
 # response to ajax request to add a new branch combination
+@require_POST
 def addBranchCombination(request, model):
   # prepare the cache for github access
   gh=base.helper.GithubCache(request)
@@ -246,6 +255,7 @@ def addBranchCombination(request, model):
   return django.http.HttpResponse()
 
 # response to ajax request to delete a branch combination
+@require_POST
 def deleteBranchCombination(request, model, id):
   # prepare the cache for github access
   gh=base.helper.GithubCache(request)
@@ -285,6 +295,11 @@ class Feed(django.contrib.syndication.views.Feed):
   title="MBSim-Env Build System Feeds"
   subtitle="Failed builds and examples of the MBSim-Environment build system."
   link=django.urls.reverse_lazy("service:home")
+
+  def __call__(self, request, *args, **kwargs):
+    if request.method not in ("GET", "HEAD"):
+      return django.http.HttpResponseNotAllowed(["GET", "HEAD"])
+    return super().__call__(request, *args, **kwargs)
 
   # return a iterator for all items of the feed
   def items(self):
@@ -358,6 +373,7 @@ class Releases(base.views.Base):
     context['olderReleases']=olderReleases
     return context
 
+@require_safe
 def releaseFile(request, filename):
   r=service.models.Release.objects.filter(releaseFile__endswith=filename).first()
   if r is not None:
@@ -369,14 +385,17 @@ def releaseFile(request, filename):
     else:
       return django.http.HttpResponseBadRequest("Release file not found.")
   return django.http.FileResponse(ff, as_attachment=True, filename=filename)
+@require_safe
 def currentReleaseFile(request, platform):
   r=service.models.Release.objects.filter(platform=platform).order_by('-versionMajor', '-versionMinor').first()
   return django.http.FileResponse(r.releaseFile, as_attachment=True, filename=r.releaseFileName)
+@require_safe
 def currentReleaseDebugFile(request, platform):
   r=service.models.Release.objects.filter(platform=platform).order_by('-versionMajor', '-versionMinor').first()
   return django.http.FileResponse(r.releaseDebugFile, as_attachment=True, filename=r.releaseDebugFileName)
 
 # a svg badge with the number manuals
+@require_safe
 def manualsNrAll(request):
   nr=service.models.Manual.objects.all().count()
   context={
@@ -386,6 +405,7 @@ def manualsNrAll(request):
   return django.shortcuts.render(request, 'service/nrbadge.svg', context, content_type="image/svg+xml")
 
 # a svg badge with the number of failed manuals
+@require_safe
 def manualsNrFailed(request):
   nr=service.models.Manual.objects.filterFailed().count()
   context={
@@ -414,6 +434,7 @@ def verifyGithubWebhookSignature(request):
 # response to a GitHub webhook
 # disable CSRF for this URL, we check the github webhook signature to keep it secure
 @django.views.decorators.csrf.csrf_exempt
+@require_POST
 def webhook(request):
   rawdata=request.body
   if not verifyGithubWebhookSignature(request):
@@ -520,6 +541,7 @@ class Webapp(base.views.Base):
     context["token"]=urllib.parse.quote_plus(json.dumps(self.request.GET))
     return context
 
+@require_safe
 def checkValidUser(request):
   # prepare the cache for github access
   gh=base.helper.GithubCache(request)
@@ -555,6 +577,7 @@ def validateGithubFeedURL(url):
 # It gets the atom github feed from the url URL and removes every entries which have "author" set to USERNAME.
 # This filtered atom feed is retunred than.
 # (Use it e.g. to filter out your own commits from your personal github feed)
+@require_safe
 def filterGithubFeed(request):
   import xml.etree.cElementTree as ET
   # get query data

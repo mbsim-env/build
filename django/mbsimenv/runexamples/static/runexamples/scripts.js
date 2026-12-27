@@ -30,7 +30,7 @@ function initExampleTable(url) {
 function changeRefUpdate(input, url, exampleName) {
   var exampleNameHTML=escapeHTML(exampleName);
   var noti=new Notification("<small>Pending save of '"+exampleNameHTML+"'</small>");
-  ajaxCall(url, {
+  ajaxPost(url, {
     // inData
     update: input.prop("checked")
   }, function() {

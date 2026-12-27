@@ -18,7 +18,7 @@ function initEditBranchesTable(url) {
 
 function loadBranches(url) {
   // get branches
-  ajaxCall(url, {}, function(outData) {
+  ajaxGet(url, function(outData) {
     // done
     const repoList=['fmatvec', 'hdf5serie', 'openmbv', 'mbsim'];
     repoList.forEach(function(repo) {
@@ -50,7 +50,7 @@ function addBranchCombination(url) {
     $("#SELECTBRANCH_"+repo).prop("disabled", true);
   });
   var noti=new Notification("<small>Pending save of branch combination</small>");
-  ajaxCall(url, {
+  ajaxPost(url, {
     // data
     fmatvecBranch: $('#SELECTBRANCH_fmatvec').val(),
     hdf5serieBranch: $('#SELECTBRANCH_hdf5serie').val(),
@@ -75,7 +75,7 @@ function addBranchCombination(url) {
 function deleteBranchCombination(self, url) {
   self.prop("disabled", true);
   var noti=new Notification("<small>Pending delete of branch combination</small>");
-  ajaxCall(url, {}, function() {
+  ajaxPost(url, {}, function() {
     // done
     editBranchesTableObj.ajax.reload();
     noti.success("<small>Removed branch combination</small>");

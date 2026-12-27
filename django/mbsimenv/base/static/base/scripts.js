@@ -63,7 +63,7 @@ function initDatatable(id, url, colNames, args, doneCallback) {
     "stateDuration": 10 * 60,
   };
   var table=$("#"+id).DataTable(Object.assign({}, arg1, args));
-  ajaxCall(url+"?columnsVisible=1", {}, function(data) {
+  ajaxPost(url+"?columnsVisible=1", {}, function(data) {
     // done
     if(data.columnsVisibility)
       for(var col in data.columnsVisibility)
@@ -84,13 +84,8 @@ function initDatatable(id, url, colNames, args, doneCallback) {
 // doneFunc: called on success as doneFunc(outData) with outData the json result of the server
 // failFunc: called on failure as failFunc(reason, message) with reason the http error code string and message the http content
 // alwaysFunc: called in any case [optional] as alwaysFunc()
-function ajaxCall(url, inData, doneFunc, failFunc, alwaysFunc) {
-  $.ajax({
-    url: url,
-    method: "POST",
-    contentType: "application/json",
-    data: JSON.stringify(inData),
-  }).done(function(outData) {
+function ajaxRequest(options, doneFunc, failFunc, alwaysFunc) {
+  $.ajax(options).done(function(outData) {
     doneFunc(outData);
   }).fail(function(jqXHR, errorThrown, textStatus) {
     failFunc(textStatus, "responseText: " + jqXHR.responseText + "\n" +
@@ -102,6 +97,22 @@ function ajaxCall(url, inData, doneFunc, failFunc, alwaysFunc) {
     if(alwaysFunc!==undefined)
       alwaysFunc();
   });
+}
+
+function ajaxPost(url, inData, doneFunc, failFunc, alwaysFunc) {
+  return ajaxRequest({
+    url: url,
+    method: "POST",
+    contentType: "application/json",
+    data: JSON.stringify(inData),
+  }, doneFunc, failFunc, alwaysFunc);
+}
+
+function ajaxGet(url, doneFunc, failFunc, alwaysFunc) {
+  return ajaxRequest({
+    url: url,
+    method: "GET",
+  }, doneFunc, failFunc, alwaysFunc);
 }
 
 // shown notification (as bootstrap toasts) to the user

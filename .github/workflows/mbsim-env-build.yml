@@ -113,7 +113,7 @@ jobs:
               if len(branchSplit)<3:
                 return 0
               return 1 if branchSplit[2]=="T" else 0
-            response=requests.get("https://{HOST}/builds/createUniqueRunID/{BT}/GITHUBACTION/{FMATVECSHA}/{HDF5SERIESHA}/{OPENMBVSHA}/{MBSIMSHA}/{FMATVECTRIGGERED}/{HDF5SERIETRIGGERED}/{OPENMBVTRIGGERED}/{MBSIMTRIGGERED}/".\
+            response=requests.post("https://{HOST}/builds/createUniqueRunID/{BT}/GITHUBACTION/{FMATVECSHA}/{HDF5SERIESHA}/{OPENMBVSHA}/{MBSIMSHA}/{FMATVECTRIGGERED}/{HDF5SERIETRIGGERED}/{OPENMBVTRIGGERED}/{MBSIMTRIGGERED}/".\
                                   format(HOST="${{env.MBSIMENVWWW}}", BT="${{matrix.data.os.buildType}}",
                                          FMATVECSHA=branches["fmatvec"].split("*")[1],
                                          HDF5SERIESHA=branches["hdf5serie"].split("*")[1],

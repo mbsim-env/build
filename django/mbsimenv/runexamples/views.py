@@ -1,5 +1,6 @@
 import django
 import django.shortcuts
+from django.views.decorators.http import require_POST, require_safe
 import django.utils.html
 import django.utils.safestring
 import runexamples
@@ -15,9 +16,11 @@ import requests
 from octicons.templatetags.octicons import octicon
 
 # maps the current url to the proper run id url (without forwarding to keep the URL in the browser)
+@require_safe
 def currentBuildtype(request, buildtype):
   run=runexamples.models.Run.objects.getCurrent(buildtype)
   return Run.as_view()(request, id=run.id)
+@require_safe
 def currentBuildtypeBranch(request, buildtype, fmatvecBranch, hdf5serieBranch, openmbvBranch, mbsimBranch):
   run=runexamples.models.Run.objects.getCurrent(buildtype, fmatvecBranch, hdf5serieBranch, openmbvBranch, mbsimBranch)
   return Run.as_view()(request, id=run.id)
@@ -33,6 +36,8 @@ class Run(base.views.Base):
     self.run=runexamples.models.Run.objects.get(id=self.kwargs["id"])
 
   def dispatch(self, request, *args, **kwargs):
+    if request.method not in ("GET", "HEAD"):
+      return self.http_method_not_allowed(request, *args, **kwargs)
     if "next" in self.request.GET:
       return django.shortcuts.redirect('runexamples:run', self.run.getNext().id)
     if "previous" in self.request.GET:
@@ -107,6 +112,7 @@ class Run(base.views.Base):
     return context
 
 # handle ajax request to set example reference updates
+@require_POST
 def refUpdate(request, exampleName):
   # prepare the cache for github access
   gh=base.helper.GithubCache(request)
@@ -420,6 +426,8 @@ class Valgrind(base.views.Base):
     super().setup(request, *args, **kwargs)
     self.valgrind=runexamples.models.Valgrind.objects.get(id=self.kwargs["id"])
   def dispatch(self, request, *args, **kwargs):
+    if request.method not in ("GET", "HEAD"):
+      return self.http_method_not_allowed(request, *args, **kwargs)
     if "next" in self.request.GET:
       return django.shortcuts.redirect('runexamples:valgrind', self.example.getNext().id)
     if "previous" in self.request.GET:
@@ -552,6 +560,8 @@ class XMLOutput(base.views.Base):
     self.example=runexamples.models.Example.objects.get(id=self.kwargs["id"])
 
   def dispatch(self, request, *args, **kwargs):
+    if request.method not in ("GET", "HEAD"):
+      return self.http_method_not_allowed(request, *args, **kwargs)
     if "next" in self.request.GET:
       return django.shortcuts.redirect('runexamples:xmloutput', self.example.getNext().id)
     if "previous" in self.request.GET:
@@ -610,6 +620,8 @@ class CompareResult(base.views.Base):
     self.example=runexamples.models.Example.objects.get(id=self.kwargs["id"])
 
   def dispatch(self, request, *args, **kwargs):
+    if request.method not in ("GET", "HEAD"):
+      return self.http_method_not_allowed(request, *args, **kwargs)
     if "next" in self.request.GET:
       return django.shortcuts.redirect('runexamples:compareresult', self.example.getNext().id)
     if "previous" in self.request.GET:
@@ -736,6 +748,8 @@ class DifferencePlot(base.views.Base):
     self.compareResult=runexamples.models.CompareResult.objects.get(id=self.kwargs["id"])
 
   def dispatch(self, request, *args, **kwargs):
+    if request.method not in ("GET", "HEAD"):
+      return self.http_method_not_allowed(request, *args, **kwargs)
     if "next" in self.request.GET:
       return django.shortcuts.redirect('runexamples:differenceplot', self.compareResult.getNext().id)
     if "previous" in self.request.GET:
@@ -751,6 +765,7 @@ class DifferencePlot(base.views.Base):
     return context
 
 # response to ajax requests -> output repository branches
+@require_safe
 def chartDifferencePlot(request, id):
   import h5py
   import tempfile
@@ -839,6 +854,7 @@ def chartDifferencePlot(request, id):
         "currentStr": cur.tolist(),
       })
 
+@require_safe
 def allExampleStatic(request):
   allEx={}
   for ex in runexamples.models.ExampleStatic.objects.all():

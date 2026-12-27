@@ -1,5 +1,6 @@
 import django
 import django.apps
+from django.views.decorators.http import require_POST, require_safe
 import django.core.exceptions
 import django.utils.html
 import json
@@ -13,6 +14,8 @@ from octicons.templatetags.octicons import octicon
 
 # basic view with header and footer
 class Base(django.views.generic.base.TemplateView):
+  def head(self, request, *args, **kwargs):
+    return self.get(request, *args, **kwargs)
   def get_context_data(self, **kwargs):
     githubLogin=allauth.socialaccount.models.SocialApp.objects.filter(provider="github").count()>0
     context=super().get_context_data(**kwargs)
@@ -85,6 +88,7 @@ def getRobotsStr():
       # add path to robots.txt file
       robotsTXT+="Disallow: "+path+"\n"
   return robotsTXT
+@require_safe
 def robotsTXT(request):
   return django.http.HttpResponse(getRobotsStr(), content_type="text/plain")
 
@@ -135,6 +139,7 @@ class TextFieldFromDB(Base):
     context["data"]=getattr(obj, kwargs["field"])
     return context
 # download a TextField of a build dataset
+@require_safe
 def textFieldFromDBDownload(request, app, model, id, field):
   obj=getAllowedDBObject(ALLOWED_TEXT_FIELDS, app, model, id, field)
   data=getattr(obj, field)
@@ -143,6 +148,7 @@ def textFieldFromDBDownload(request, app, model, id, field):
   return response
 
 # download a file from the db
+@require_safe
 def fileDownloadFromDB(request, app, model, id, field):
   obj=getAllowedDBObject(ALLOWED_FILE_FIELDS, app, model, id, field)
   fieldFile=getattr(obj, field)
@@ -162,6 +168,7 @@ def validateMediaName(name):
   return name
 
 # download a file from the db media
+@require_safe
 def fileDownloadFromDBMedia(request, name):
   try:
     name=validateMediaName(name)
@@ -232,12 +239,14 @@ class UserProfile(Base):
     return context
 
 # on logout, log out and redirect to user profile
+@require_POST
 def userLogout(request):
   django.contrib.auth.logout(request)
   return django.shortcuts.redirect('base_userprofile')
 
 # abstract base class to response to ajax requests of datatable
 class DataTable(django.views.View):
+  http_method_names = ["post"]
   def setup(self, request, *args, **kwargs):
     super().setup(request, *args, **kwargs)
     # provide a cache for github access
