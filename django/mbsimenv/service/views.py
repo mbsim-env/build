@@ -394,32 +394,47 @@ def manualsNrFailed(request):
   }
   return django.shortcuts.render(request, 'service/nrbadge.svg', context, content_type="image/svg+xml")
 
-# response to a GitHub webhook
-# disable CSRF for this URL, we check the github webhook signature to keep it secure
-@django.views.decorators.csrf.csrf_exempt
-def webhook(request):
-  rawdata=request.body
-  sig=request.headers['X_HUB_SIGNATURE'][5:]
+def verifyGithubWebhookSignature(request):
+  signature=request.headers.get("X-Hub-Signature-256")
+  if signature is None or re.fullmatch(r"sha256=[0-9a-fA-F]{64}", signature) is None:
+    return False
+  signature=signature.lower()
   try:
-    if not hmac.compare_digest(sig, hmac.new(mbsimenvSecrets.getSecrets("githubWebhookSecret").encode('utf-8'), rawdata, hashlib.sha1).hexdigest()):
-      return django.http.HttpResponseForbidden()
+    secret=mbsimenvSecrets.getSecrets("githubWebhookSecret")
+    if not secret:
+      return False
+    expected="sha256="+hmac.new(secret.encode("utf-8"), request.body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(signature, expected)
   except:
     if django.conf.settings.DEBUG:
       raise
     else:
       raise RuntimeError("Original exception avoided in webhook to ensure that no secret is printed.") from None
-  event=request.headers['X-GitHub-Event']
+
+# response to a GitHub webhook
+# disable CSRF for this URL, we check the github webhook signature to keep it secure
+@django.views.decorators.csrf.csrf_exempt
+def webhook(request):
+  rawdata=request.body
+  if not verifyGithubWebhookSignature(request):
+    return django.http.HttpResponseForbidden()
+  event=request.headers.get("X-GitHub-Event")
+  if not event:
+    return django.http.HttpResponseBadRequest("Missing X-GitHub-Event header.")
   res={"event": event}
   if event=="push":
     # get repo, branch and commit from this push
-    data=json.loads(rawdata)
-    res["repo"]=data['repository']['name']
-    if data['ref'][0:11]!="refs/heads/":
-      return django.http.HttpResponseBadRequest("Illegal data in 'ref'.")
-    res["branch"]=data['ref'][11:]
-    if data["head_commit"] is None:
-      return django.http.HttpResponseBadRequest("No new commit at current head of 'ref'.")
-    res["commitID"]=data["head_commit"]["id"]
+    try:
+      data=json.loads(rawdata)
+      res["repo"]=data['repository']['name']
+      if data['ref'][0:11]!="refs/heads/":
+        return django.http.HttpResponseBadRequest("Illegal data in 'ref'.")
+      res["branch"]=data['ref'][11:]
+      if data["head_commit"] is None:
+        return django.http.HttpResponseBadRequest("No new commit at current head of 'ref'.")
+      res["commitID"]=data["head_commit"]["id"]
+    except (ValueError, KeyError, TypeError):
+      return django.http.HttpResponseBadRequest("Malformed push payload.")
     if res["repo"]=="fmatvec" or res["repo"]=="hdf5serie" or res["repo"]=="openmbv" or res["repo"]=="mbsim":
       res["addedBranchCombinations"]=[]
 
