@@ -37,7 +37,7 @@ function releaseDistribution(url) {
         noti.success("<small>Successfully released</small>");
       }, function(reason, msg) {
         //fail
-        noti.fail(reason, "Releasing failed:<br/>"+msg);
+        noti.fail(reason, "Releasing failed:<br/>"+escapeHTML(msg));
       }, function() {
         // always
         $("#releaseButton").removeAttr("disabled");

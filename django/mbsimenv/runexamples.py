@@ -128,7 +128,7 @@ cfgOpts.add_argument("--disableVNC", action="store_true", help="disable the use 
 cfgOpts.add_argument("--stopafterfirststep", action="store_true", help="pass --stopafterfirststep to mbsimxml/mbsimflatxml, implies --disableCompare")
 cfgOpts.add_argument("--printToConsole", action='store_const', const=sys.stdout, help="print all output also to the console")
 cfgOpts.add_argument("--buildType", default="local", type=str, help="Description of the build type (e.g: linux64-dailydebug) [default: %(default)s]")
-cfgOpts.add_argument("--executor", default='<span class="MBSIMENV_EXECUTOR_LOCAL">local</span>', type=str, help="The executor of this run (can contain simple HTML a-elements)")
+cfgOpts.add_argument("--executor", default='LOCAL||local', type=str, help="The executor of this run (format: EXECUTORID|REF|TEXT)")
 def splitWithNBSP(str):
   return list(map(lambda x: x.replace("&nbsp;", " "), str.split(" ")))
 cfgOpts.add_argument("--prefixSimulation", default=[], type=splitWithNBSP,

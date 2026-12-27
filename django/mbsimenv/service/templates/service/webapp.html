@@ -67,7 +67,7 @@
           case 'fatal':
             // change the status panel text
             $("#STATUSMSG").children().remove();
-            $("#STATUSMSG").append("<p>"+msg+"</p>");
+            $("#STATUSMSG").append($("<p>").text(msg));
             // switch to danger message box
             $("#STATUSPANEL").removeClass("bg-info");
             $("#STATUSPANEL").addClass("bg-danger");
@@ -124,7 +124,7 @@
           }
         }
         // we can only pass additonal information to websockify via a token query. we use a url quoted json string as token
-        rfb.connect(location.hostname, port, "", "websockify?token={{token}}");
+        rfb.connect(location.hostname, port, "", "websockify?token={{token|escapejs}}");
       };
     </script>
     <canvas id="noVNC_canvas" width="1" height="1">

@@ -1,5 +1,6 @@
 import django
 import django.shortcuts
+import django.utils.html
 import builds
 import base.helper
 import base.views
@@ -53,6 +54,7 @@ class Run(base.views.Base):
       if not ok: examplesAllOK=False
 
     context['run']=self.run
+    context['runExecutor']=base.helper.getExecutorHTML(self.run.executor)
     context['runBuildTypeIcon']=base.helper.buildTypeIcon(self.run.buildType)
     # just a list which can be used to loop over in the template
     def repoSortKey(repoName):
@@ -382,9 +384,12 @@ def createUniqueRunID(request, buildtype, executorID, fmatvecSHA, hdf5serieSHA, 
   except:
     return django.http.HttpResponseForbidden()
 
+  if re.fullmatch(r"[A-Za-z0-9_]+", executorID) is None:
+    return django.http.HttpResponseBadRequest("Illegal executorID.")
+
   run=builds.models.Run()
   run.buildType=buildtype
-  run.executor='<span class="MBSIMENV_EXECUTOR_'+executorID+'"></span>' # dummy value (except the "executorID") is updated later
+  run.executor=executorID+'||' # dummy value (except the "executorID") is updated later
   run.startTime=django.utils.timezone.now() # dummy start time is updated later
   run.fmatvecUpdateCommitID=fmatvecSHA
   run.hdf5serieUpdateCommitID=hdf5serieSHA

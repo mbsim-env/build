@@ -1,6 +1,7 @@
 import django
 import django.apps
 import django.core.exceptions
+import django.utils.html
 import json
 import functools
 import base
@@ -32,7 +33,7 @@ class Base(django.views.generic.base.TemplateView):
       try:
         # get avatar from social account (github)
         avatarUrl=allauth.socialaccount.models.SocialAccount.objects.get(user=self.request.user).get_avatar_url()
-        userAvatarEle='<img height="21em" src="'+avatarUrl+'"/>'
+        userAvatarEle=django.utils.html.format_html('<img height="21em" src="{}"/>', avatarUrl)
       except allauth.socialaccount.models.SocialAccount.DoesNotExist:
         # its not a social account (github) -> use dummy avatar
         userAvatarEle=octicon("person", height="21")
@@ -211,7 +212,7 @@ class UserProfile(Base):
         # get large avatar from social account (github); set social user varible
         socialUser=allauth.socialaccount.models.SocialAccount.objects.get(user=self.request.user)
         avatarUrl=socialUser.get_avatar_url()
-        userLargeAvatarEle='<img height="125em" src="'+avatarUrl+'"/>'
+        userLargeAvatarEle=django.utils.html.format_html('<img height="125em" src="{}"/>', avatarUrl)
       except allauth.socialaccount.models.SocialAccount.DoesNotExist:
         # its not a social account (github) -> use large dummy avatar; no social user available
         socialUser=None
@@ -327,7 +328,7 @@ class DataTable(django.views.View):
       for col in req["columns"]:
         if first:
           if django.conf.settings.DEBUG:
-            dtds[col["data"]]=traceback.format_exc()
+            dtds[col["data"]]=django.utils.html.escape(traceback.format_exc())
           else:
             dtds[col["data"]]="Internal error: please report this site to the webmaster"
           first=False

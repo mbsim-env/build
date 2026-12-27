@@ -1,5 +1,6 @@
 import django
 import django.contrib.syndication.views
+import django.utils.html
 import base
 import runexamples
 import builds
@@ -135,25 +136,30 @@ class DataTableEditBranches(base.views.DataTable):
 
   def colData_remove(self, ds):
     tooltip="service/%s: id=%d"%(self.model, ds.id)
-    return base.helper.tooltip(\
-      '<button class="btn btn-secondary btn-xs" onclick="deleteBranchCombination($(this), \'{}\');" type="button">{}</button>'.\
-      format(django.urls.reverse('service:db_deletebranchcombi', args=[self.model, ds.id]), octicon("diff-removed")), tooltip)
+    url=django.urls.reverse('service:db_deletebranchcombi', args=[self.model, ds.id])
+    button=django.utils.html.format_html(
+      '<button class="btn btn-secondary btn-xs" onclick="deleteBranchCombination($(this), \'{}\');" type="button">{}</button>',
+      django.utils.html.escapejs(url), octicon("diff-removed"))
+    return base.helper.tooltip(button, tooltip)
+
+  def _colData_Branch(self, ds, repo):
+    branch=getattr(ds, repo+"Branch")
+    url="https://github.com/mbsim-env/"+repo+"/tree/"+urllib.parse.quote(str(branch), safe="/")
+    return django.utils.html.format_html(
+      '<a href="{}"><span class="badge badge-primary">{}&nbsp;{}</span></a>',
+      url, octicon("git-branch"), branch)
 
   def colData_fmatvecBranch(self, ds):
-    return '<a href="https://github.com/mbsim-env/fmatvec/tree/'+ds.fmatvecBranch+'">'\
-           '<span class="badge badge-primary">'+octicon("git-branch")+'&nbsp;'+ds.fmatvecBranch+'</span></a>'
+    return self._colData_Branch(ds, "fmatvec")
 
   def colData_hdf5serieBranch(self, ds):
-    return '<a href="https://github.com/mbsim-env/hdf5serie/tree/'+ds.hdf5serieBranch+'">'\
-           '<span class="badge badge-primary">'+octicon("git-branch")+'&nbsp;'+ds.hdf5serieBranch+'</span></a>'
+    return self._colData_Branch(ds, "hdf5serie")
 
   def colData_openmbvBranch(self, ds):
-    return '<a href="https://github.com/mbsim-env/openmbv/tree/'+ds.openmbvBranch+'">'\
-           '<span class="badge badge-primary">'+octicon("git-branch")+'&nbsp;'+ds.openmbvBranch+'</span></a>'
+    return self._colData_Branch(ds, "openmbv")
 
   def colData_mbsimBranch(self, ds):
-    return '<a href="https://github.com/mbsim-env/mbsim/tree/'+ds.mbsimBranch+'">'\
-           '<span class="badge badge-primary">'+octicon("git-branch")+'&nbsp;'+ds.mbsimBranch+'</span></a>'
+    return self._colData_Branch(ds, "mbsim")
 
 # response to ajax requests -> output repository branches
 def repoBranches(request):
@@ -274,7 +280,6 @@ class MyAtom1Feed(django.utils.feedgenerator.Atom1Feed):
     self._override(handler)
     super().add_item_elements(handler, item)
 
-html2text=re.compile("<[^>]*>")
 class Feed(django.contrib.syndication.views.Feed):
   feed_type=MyAtom1Feed
   title="MBSim-Env Build System Feeds"
@@ -295,7 +300,7 @@ class Feed(django.contrib.syndication.views.Feed):
   def item_title(self, run):
     isBuild=type(run) is builds.models.Run
     buildRun=run if isBuild else run.build_run
-    executor=" ("+html2text.sub("", buildRun.executor)+")" if buildRun is not None else ""
+    executor=" ("+base.helper.parseExecutor(buildRun.executor)[2]+")" if buildRun is not None else ""
     return ("Build" if isBuild else "Examples")+" failed: "+run.buildType+executor
   def item_description(self, run):
     isBuild=type(run) is builds.models.Run
@@ -307,12 +312,12 @@ class Feed(django.contrib.syndication.views.Feed):
     def bolde(bold):
       return '</b>' if bold else ""
     ret = f'''<p><b>{run.nrFailed()} of {run.nrAll()} {"build parts" if isBuild else "examples"} failed.</b></p>
-              <p>Build was run on: {buildRun.executor}</p>
+              <p>Build was run on: {base.helper.getExecutorHTML(buildRun.executor)}</p>
               <p>Build done with the following branches:</p>
               <dl>'''
     for repo in buildRun.repos.all():
       ret +=f'''<dt>{bolds(repo.triggered)}fmatvec{bolde(repo.triggered)}</dt>+\
-                <dd><b>{repo.branch}</b>: <i>{repo.updateAuthor}</i> - {repo.updateMsg}</dd>'''
+                <dd><b>{django.utils.html.escape(repo.branch)}</b>: <i>{django.utils.html.escape(repo.updateAuthor)}</i> - {django.utils.html.escape(repo.updateMsg)}</dd>'''
     ret +=f'''</dl>'''
     return ret
   def item_link(self, run):
@@ -598,40 +603,46 @@ class DataTableLatestBranchCombiBuilds(base.views.DataTable):
 
   def colData_timedate_buildType_executor(self, ds):
     import humanize
-    return octicon("clock")+'&nbsp;'+base.helper.tooltip(humanize.naturaldelta(django.utils.timezone.now()-ds.startTime)+"&nbsp;ago",
-                               ds.startTime.isoformat()+"&#013;builds/Run: id="+str(ds.id))+'<br/>'+\
-           base.helper.buildTypeIcon(ds.buildType)+'&nbsp;'+ds.buildType+'<br/>'+\
-           octicon("terminal")+'&nbsp;'+ds.executor
+    timeTooltip=base.helper.tooltip(
+      django.utils.html.format_html("{}&nbsp;ago", humanize.naturaldelta(django.utils.timezone.now()-ds.startTime)),
+      ds.startTime.isoformat()+"\nbuilds/Run: id="+str(ds.id))
+    return django.utils.html.format_html('{}&nbsp;{}<br/>{}&nbsp;{}<br/>{}&nbsp;{}',
+      octicon("clock"), timeTooltip,
+      base.helper.buildTypeIcon(ds.buildType), ds.buildType,
+      octicon("terminal"), base.helper.getExecutorHTML(ds.executor))
   def colSortKey_timedate_buildType_executor(self, ds):
     return ds.startTime.isoformat()
 
   def _colData_Branch(self, ds, repo):
     import humanize
-    return '''<nobr>
-                <a href="https://github.com/mbsim-env/{REPO}/tree/{BRANCH}">
-                  <span class="badge badge-primary">{OCTICONBRANCH}&nbsp;{BRANCH}</span>
+    branch=getattr(ds, repo+"Branch")
+    commitID=getattr(ds, repo+"UpdateCommitID")
+    branchURL="https://github.com/mbsim-env/%s/tree/%s" % (repo, urllib.parse.quote(str(branch), safe="/"))
+    commitURL="https://github.com/mbsim-env/%s/commit/%s" % (repo, urllib.parse.quote(str(commitID), safe=""))
+    updateDate=getattr(ds, repo+"UpdateDate")
+    dateHTML=base.helper.tooltip(
+      django.utils.html.format_html("{}&nbsp;{} ago", octicon("clock"),
+        humanize.naturaldelta(django.utils.timezone.now()-updateDate)),
+      updateDate.isoformat()) if updateDate is not None else ""
+    return django.utils.html.format_html('''<nobr>
+                <a href="{}">
+                  <span class="badge badge-primary">{}&nbsp;{}</span>
                 </a>
-                <a href="https://github.com/mbsim-env/{REPO}/commit/{COMMITID}">
-                  {OCTICONCOMMIT}{COMMITIDSHORT}…
+                <a href="{}">
+                  {}&nbsp;{}…
                 </a>
               </nobr><br/>
               <nobr>
-                {OCTICONPERSON}&nbsp;<i>{AUTHOR}</i>
+                {}&nbsp;<i>{}</i>
               </nobr><br/>
               <nobr>
-                {DATE_WITHTOOLTIP}
+                {}
               </nobr><br/>
-              {MSG}'''.\
-           format(REPO=repo, BRANCH=getattr(ds, repo+"Branch"),
-                  OCTICONBRANCH=octicon("git-branch"), OCTICONCOMMIT=octicon("git-commit"),
-                  COMMITID=getattr(ds, repo+"UpdateCommitID"), COMMITIDSHORT=getattr(ds, repo+"UpdateCommitID")[0:7],
-                  MSG=getattr(ds, repo+"UpdateMsg"), OCTICONPERSON=octicon("person"), AUTHOR=getattr(ds, repo+"UpdateAuthor"),
-                  OCTICONCLOCK=octicon("clock"),
-                  DATE_WITHTOOLTIP=base.helper.tooltip(octicon("clock")+"&nbsp;"+humanize.naturaldelta(
-                    django.utils.timezone.now()-getattr(ds, repo+"UpdateDate"))+" ago",
-                    getattr(ds, repo+"UpdateDate").isoformat()
-                  ) if getattr(ds, repo+"UpdateDate") is not None else "" \
-                 )
+              {}''',
+      branchURL, octicon("git-branch"), branch,
+      commitURL, octicon("git-commit"), str(commitID)[0:7],
+      octicon("person"), getattr(ds, repo+"UpdateAuthor"),
+      dateHTML, getattr(ds, repo+"UpdateMsg"))
   def colData_fmatvecBranch(self, ds):
     return self._colData_Branch(ds, "fmatvec")
   def colData_hdf5serieBranch(self, ds):

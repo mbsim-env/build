@@ -28,16 +28,17 @@ function initExampleTable(url) {
 }
 
 function changeRefUpdate(input, url, exampleName) {
-  var noti=new Notification("<small>Pending save of '"+exampleName+"'</small>");
+  var exampleNameHTML=escapeHTML(exampleName);
+  var noti=new Notification("<small>Pending save of '"+exampleNameHTML+"'</small>");
   ajaxCall(url, {
     // inData
     update: input.prop("checked")
   }, function() {
     // done
-    noti.success("<small>Stored reference update for '"+exampleName+"'</small>");
+    noti.success("<small>Stored reference update for '"+exampleNameHTML+"'</small>");
   }, function(reason, msg) {
     // fail
-    noti.fail(reason, "The new reference update state for the example '"+exampleName+"' was not stored.<br/>"+msg);
+    noti.fail(reason, "The new reference update state for the example '"+exampleNameHTML+"' was not stored.<br/>"+escapeHTML(msg));
   }, function() {
     // allways
     input.prop("disabled", false);

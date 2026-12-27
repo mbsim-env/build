@@ -13,7 +13,7 @@
   
   <div style="margin-right:0em;" class="row">
     <span class="col-3">
-      {% autoescape off %}{{ userLargeAvatarEle }}{% endautoescape %}<br/>
+      {{ userLargeAvatarEle }}<br/>
       <i>{{ view.request.user.first_name }} {{ view.request.user.last_name }}</i><br/>
       {{ view.request.user.email }}
     </span>

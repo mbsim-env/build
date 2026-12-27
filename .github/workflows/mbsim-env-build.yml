@@ -226,7 +226,7 @@ jobs:
           -v ${{github.workspace}}/mbsim-ccache:${{matrix.data.os.mountBase}}/mbsim-ccache
           ${{matrix.data.os.image}}:${{env.MBSIMENVTAGNAME}}
           --buildType ${{matrix.data.os.buildType}}
-          --executor '<a class="MBSIMENV_EXECUTOR_GITHUBACTION" href="https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}/attempts/${{github.run_attempt}}">GitHub Actions</a>'
+          --executor 'GITHUBACTION|https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}/attempts/${{github.run_attempt}}|GitHub Actions'
           ${{github.run_attempt>1 && '--forceBuild' || ''}}
           --fmatvecBranch ${{fromJson(steps.whatToDo.outputs.data).branches.fmatvec}}
           --hdf5serieBranch ${{fromJson(steps.whatToDo.outputs.data).branches.hdf5serie}}

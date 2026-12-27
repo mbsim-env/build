@@ -1,5 +1,7 @@
 import django
 import django.shortcuts
+import django.utils.html
+import django.utils.safestring
 import runexamples
 import base.views
 import base.helper
@@ -52,6 +54,7 @@ class Run(base.views.Base):
     isCurrent=self.run.getCurrent().id==self.run.id
 
     context['run']=self.run
+    context['runExecutor']=base.helper.getExecutorHTML(self.run.executor)
     context['runBuildTypeIcon']=base.helper.buildTypeIcon(self.run.buildType)
     context['repoList']=["fmatvec", "hdf5serie", "openmbv", "mbsim"]
     # the checkboxes for refernece update are enabled for the current runexample and when the logged in user has the rights to do so
@@ -214,7 +217,7 @@ class DataTableExample(base.views.DataTable):
         ret+='<a class="dropdown-item" href="{}">{}:<span class="text-success">{}</span><span class="text-{}">{}</span><span class="text-{}">{}</span></a>'.\
           format(
             django.urls.reverse('runexamples:valgrind', args=[vg.id]), # href
-            vg.programType[len(programTypePrefix):], # program name
+            django.utils.html.escape(vg.programType[len(programTypePrefix):]), # program name
             '&nbsp;OK' if valgrindNrErrors==0 and valgrindNrWarnings==0 else "", # ok text
             "success" if valgrindNrErrors==0 else "danger", # text error color
             '&nbsp;<span class="badge badge-danger">%d</span>&nbsp;errors'%(valgrindNrErrors) if valgrindNrErrors>0 else "", # error text
@@ -302,7 +305,7 @@ class DataTableExample(base.views.DataTable):
     dsStatic=self.getStaticDS(ds)
     checked='checked="checked"' if dsStatic is not None and dsStatic.update else ""
     refCheckbox='<span class="float-right">[<input type="checkbox" onClick="changeRefUpdate($(this), \'%s\', \'%s\');" %s/>]</span>'%\
-                (updateUrl, ds.exampleName, checked) \
+                (django.utils.html.escapejs(updateUrl), django.utils.html.escapejs(ds.exampleName), checked) \
                 if self.isCurrent and self.allowedUser and \
                    self.run.buildType=="linux64-dailydebug" and \
                    self.run.build_run.fmatvecBranch=="master" and self.run.build_run.hdf5serieBranch=="master" and \
@@ -445,21 +448,24 @@ class DataTableValgrindError(base.views.DataTable):
 
   @staticmethod
   def vertText(text, bold=False, size=16):
-    return '''<svg width="%d" height="%d">
+    escapedText=django.utils.html.escape(text)
+    return django.utils.safestring.mark_safe('''<svg width="%d" height="%d">
       <text style="font-weight:%s;font-size:%dpx;font-family:sans-serif;text-anchor:middle;" x="-%d" y="%d" transform="rotate(-90)">%s</text>
-    </svg>'''%(size, size*len(text), "bold" if bold else "normal", size, round(size*len(text)/2), round(0.8*size), text)
+    </svg>'''%(size, size*len(text), "bold" if bold else "normal", size, round(size*len(text)/2), round(0.8*size), escapedText))
 
   # return the "data", "sort key" and "class" for columns ["data":required; "sort key" and "class":optional]
 
   def colData_kind(self, ds):
-    return base.helper.tooltip(
+    dropdown=django.utils.html.format_html(
    '''<span class="dropdown">
         <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">
           supp&nbsp;{}
         </button>
         <pre class="dropdown-menu" style="padding-left: 0.5em; padding-right: 0.5em;">{}</pre>
-      </span><br/>'''.format(octicon("triangle-down"), ds.suppressionRawText)+\
-      self.vertText(ds.kind, True, 24), "runexamples/ValgrindError: id=%s"%(ds.id))
+      </span><br/>''', octicon("triangle-down"), ds.suppressionRawText)
+    return base.helper.tooltip(
+      django.utils.safestring.mark_safe(str(dropdown)+str(self.vertText(ds.kind, True, 24))),
+      "runexamples/ValgrindError: id=%s"%(ds.id))
   def colSortKey_kind(self, ds):
     if ds.kind.startswith("Leak_") and ds.kind!="Leak_DefinitelyLost":
       return 1 # warning
@@ -470,8 +476,8 @@ class DataTableValgrindError(base.views.DataTable):
   def colData_detail(self, ds):
     ret=""
     for ws in ds.whatsAndStacks.order_by("nr"):
-      ret+='<h5 class="text-danger">'+ws.what+'</h5>'
-      ret+='''
+      ret+=django.utils.html.format_html('<h5 class="text-danger">{}</h5>', ws.what)
+      ret+=django.utils.html.format_html('''
         <table id="{}" data-url="{}" class="table table-striped table-hover table-bordered table-sm w-100">
           <thead>
             <tr>
@@ -482,7 +488,7 @@ class DataTableValgrindError(base.views.DataTable):
           </thead>
           <tbody>
           </tbody>
-        </table>'''.format("valgrindStackTable_"+str(ws.id),
+        </table>''', "valgrindStackTable_"+str(ws.id),
                            django.urls.reverse('runexamples:datatable_valgrindstack', args=[ws.id]))
     return ret
   def colSortKey_detail(self, ds):
@@ -520,9 +526,8 @@ class DataTableValgrindStack(base.views.DataTable):
         return base.helper.tooltip(text, "runexamples/ValgrindWhatAndStack: id=%d"%(ds.id))
       commitID=getattr(buildRun, repo+"UpdateCommitID")
       repoEle = buildRun.repos.get(repoName=repo)
-      return base.helper.tooltip('<a href="'+\
-        repoEle.sourcefilelineURL.format(sha=commitID,repofile=path[len("/mbsim-env/"+repo+"/"):],line=ds.line if ds.line is not None else 0)+\
-        '">%s</a>'%(text),
+      sourceURL=repoEle.sourcefilelineURL.format(sha=commitID,repofile=path[len("/mbsim-env/"+repo+"/"):],line=ds.line if ds.line is not None else 0)
+      return base.helper.tooltip(django.utils.html.format_html('<a href="{}">{}</a>', sourceURL, text),
         "runexamples/ValgrindWhatAndStack: id=%d"%(ds.id))
     else:
       return base.helper.tooltip(text, "runexamples/ValgrindWhatAndStack: id=%d"%(ds.id))
@@ -530,12 +535,12 @@ class DataTableValgrindStack(base.views.DataTable):
     return "text-break"
 
   def colData_function(self, ds):
-    return ds.fn
+    return django.utils.html.escape(ds.fn)
   def colClass_function(self, ds):
     return "text-break"
 
   def colData_library(self, ds):
-    return ds.obj
+    return django.utils.html.escape(ds.obj)
   def colClass_library(self, ds):
     return "text-break"
 
@@ -647,7 +652,7 @@ class DataTableCompareResult(base.views.DataTable):
       return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;[file not in cur]'
     if ds.result==runexamples.models.CompareResult.Result.FILENOTINREF:
       return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;[file not in ref]'
-    return ds.dataset
+    return django.utils.html.escape(ds.dataset)
   def colClass_dataset(self, ds):
     if ds.result==runexamples.models.CompareResult.Result.FILENOTINCUR or ds.result==runexamples.models.CompareResult.Result.FILENOTINREF:
       return 'table-danger text-break'
@@ -660,7 +665,7 @@ class DataTableCompareResult(base.views.DataTable):
       return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;[dataset not in cur]'
     if ds.result==runexamples.models.CompareResult.Result.DATASETNOTINREF:
       return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;[dataset not in ref]'
-    return ds.label
+    return django.utils.html.escape(ds.label)
   def colClass_label(self, ds):
     if ds.result==runexamples.models.CompareResult.Result.FILENOTINCUR or ds.result==runexamples.models.CompareResult.Result.FILENOTINREF:
       return 'text-break'
@@ -872,13 +877,13 @@ def inlineProgressBar(rate, color, width=200, height=20):
   boarderwidth=1
   boardercolor="#DDDDDD"
   bgcolor="#EEEEEE"
-  return f'''
+  return django.utils.safestring.mark_safe(f'''
     <svg width="{width}" height="{height}" viewBox="0 0 {width} {height}">
       <rect style="fill: {bgcolor}; stroke: {boardercolor}; stroke-width: {boarderwidth};"
             width="{width-boarderwidth}" height="{height-boarderwidth}" x="{boarderwidth/2}" y="{boarderwidth/2}"/>
       <rect style="fill: {color};"
             width="{(width-2*boarderwidth)*rate}" height="{height-2*boarderwidth}" x="{boarderwidth}" y="{boarderwidth}"/>
-    </svg>'''
+    </svg>''')
 
 # per directory and file coverage
 class DirFileCoverage(base.views.Base):

@@ -90,7 +90,7 @@ def parseArguments():
   
   outOpts=argparser.add_argument_group('Output Options')
   outOpts.add_argument("--buildType", default="local", type=str, help="A description of the build type (e.g: linux64-dailydebug)")
-  outOpts.add_argument("--executor", default='<span class="MBSIMENV_EXECUTOR_LOCAL">local</span>', type=str, help="The executor of this run (can contain simple HTML a-elements)")
+  outOpts.add_argument("--executor", default='LOCAL||local', type=str, help="The executor of this run (format: EXECUTORID|REF|TEXT)")
   outOpts.add_argument("--removeOlderThan", default=3 if os.environ.get("MBSIMENVTAGNAME", "")=="staging" else 30,
                        type=int, help="Remove all build reports older than X days but keep at least the last X.")
   

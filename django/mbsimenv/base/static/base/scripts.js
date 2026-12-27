@@ -1,5 +1,12 @@
 "use strict";
 
+// escape a string for safe use in HTML/HTML-like notification messages
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, function(c) {
+    return {"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"}[c];
+  });
+}
+
 $(document).ready(function() {
   // show a cookie warning for this site
   if($(location).attr('href').startsWith("https://"+window.location.hostname)>=0) {
@@ -136,7 +143,7 @@ class Notification {
     var finishedEle=$("#TOASTS").prepend(`
       <div style="opacity: 0.925;" class="toast bg-danger" data-autohide="false">
         <div class="toast-header">
-          <strong class="mr-auto">Action failed: `+failReason+`</strong>
+          <strong class="mr-auto">Action failed: `+escapeHTML(failReason)+`</strong>
           <button type="button" class="close" data-dismiss="toast">
             <span>&times;</span>
           </button>

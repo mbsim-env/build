@@ -27,10 +27,10 @@
         $("#USERNAME").val(user);
       }
       var url="{% url 'service:filtergithubfeed' %}?url="+encodeURIComponent($("#URL").val())+"&username="+encodeURIComponent($("#USERNAME").val());
-      $("#FILTEREDURL").text("https://{{ hostname }}"+url);
+      $("#FILTEREDURL").text("https://{{ hostname|escapejs }}"+url);
       $("#FILTEREDURL").attr("href", url);
       filteredQRCode.clear();
-      filteredQRCode.makeCode("https://{{ hostname }}"+url);
+      filteredQRCode.makeCode("https://{{ hostname|escapejs }}"+url);
     });
   });
 </script>

@@ -25,7 +25,7 @@ function loadBranches(url) {
       var sel=$("#SELECTBRANCH_"+repo);
       sel.empty();
       outData[repo+"Branch"].forEach(function(branch) {
-        sel.append('<option>'+branch+'</option> ');
+        sel.append($("<option>").text(branch));
       });
       if(outData.enable)
         sel.removeAttr("disabled");
@@ -62,7 +62,7 @@ function addBranchCombination(url) {
     noti.success("<small>Stored branch combination</small>");
   }, function(reason, msg) {
     //fail
-    noti.fail(reason, "Fail!<br/>"+msg);
+    noti.fail(reason, "Fail!<br/>"+escapeHTML(msg));
   }, function() {
     // always
     $("#ADDBRANCH").removeAttr("disabled");
@@ -81,7 +81,7 @@ function deleteBranchCombination(self, url) {
     noti.success("<small>Removed branch combination</small>");
   }, function(reason, msg) {
     //fail
-    noti.fail(reason, "The branch combination was not deleted.<br/>"+msg);
+    noti.fail(reason, "The branch combination was not deleted.<br/>"+escapeHTML(msg));
   }, function() {
     // always
     self.removeAttr("disabled");

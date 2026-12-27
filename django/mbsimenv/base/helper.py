@@ -2,6 +2,8 @@ import json
 import datetime
 import django
 import django.utils.timezone
+import django.utils.html
+import django.utils.safestring
 import os
 import glob
 import subprocess
@@ -353,8 +355,26 @@ def startLocalServer(port, onlyGetServerInfo=False):
     localserver=json.load(f)
   return {"process": p, "hostname": localserver["hostname"], "port": localserver["port"]}
 
+def parseExecutor(executor):
+  parts=(str(executor) if executor is not None else "").split("|", 2)
+  while len(parts)<3:
+    parts.append("")
+  return parts[0], parts[1], parts[2]
+
+def getExecutorID(executor):
+  return parseExecutor(executor)[0]
+
+def getExecutorHTML(executor):
+  executorID, ref, text=parseExecutor(executor)
+  if ref and (any(ord(c)<0x20 for c in ref) or not ref.lower().startswith(("http://", "https://"))):
+    ref=""
+  return django.utils.html.format_html(
+    '<a class="MBSIMENV_EXECUTOR_{}" href="{}">{}</a>',
+    executorID, ref, text)
+
 def tooltip(text, tooltip):
-  return '<span data-toggle="tooltip" data-placement="bottom" title="%s">%s</span>'%(tooltip, text)
+  return django.utils.safestring.mark_safe('<span data-toggle="tooltip" data-placement="bottom" title="%s">%s</span>'%(
+    django.utils.html.escape(tooltip), django.utils.html.conditional_escape(text)))
 
 def copyFile(fi, fo, returnSHA1HexDigest=False):
   if type(fi)==bytes:
@@ -374,13 +394,6 @@ def copyFile(fi, fo, returnSHA1HexDigest=False):
     if returnSHA1HexDigest:
       return m.hexdigest()
 
-getExecutorIDRE=re.compile(r"\WMBSIMENV_EXECUTOR_([a-zA-Z0-9_]+)")
-def getExecutorID(executor):
-  m=getExecutorIDRE.search(executor)
-  if m is not None:
-    return m.group(1)
-  return None
-
 def buildTypeIcon(buildType):
   ret=""
   if "linux64" in buildType:
@@ -393,7 +406,7 @@ def buildTypeIcon(buildType):
     ret+=octicons.templatetags.octicons.octicon("bug")
   if "docker" in buildType:
     ret+='<i class="fa-brands fa-docker"></i>'
-  return ret
+  return django.utils.safestring.mark_safe(ret)
 
 # add labels to fields
 class FieldLabel(enum.Enum):

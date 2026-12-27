@@ -106,7 +106,7 @@ while [ ! -e $MBSIMENVDIR/build/django/mbsimenv/localserver.json ]; do sleep 0.1
 # run using mbsbd with all required args all all user args appended
 "$SCRIPTDIR"/mbsbd c:/msys64/ucrt64/bin/python.exe c:/mbsim-env/build/django/mbsimenv/build.py \
   --buildType msysucrt64-docker \
-  --executor '<span class="MBSIMENV_EXECUTOR_LOCALDOCKER">Local Docker</span>' \
+  --executor 'LOCALDOCKER||Local Docker' \
   --disableUpdate \
   --sourceDir c:/mbsim-env \
   --binSuffix=-dockermsys2ucrt64 \

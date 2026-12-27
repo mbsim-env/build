@@ -24,7 +24,7 @@
   <dt class="col-2">Build type</dt>
   <dd class="col-10">
     <div class="dropdown">
-      <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">{%autoescape off%}{{runBuildTypeIcon}}{%endautoescape%} {{run.buildType}} {% octicon "triangle-down" %}</button>
+      <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">{{runBuildTypeIcon}} {{run.buildType}} {% octicon "triangle-down" %}</button>
       <div class="dropdown-menu" style="padding:1.5em;">
         {% if allBuildTypesPerSHA %}
           <table class="table table-hover table-bordered table-sm">
@@ -36,7 +36,7 @@
             <tbody>
               {% for buildType in allBuildTypesPerSHA %}
                 <tr>
-                  <td><a style="display: block;" href="{% url "builds:run" buildType.id %}">{%autoescape off%}{{buildType.icon}}{%endautoescape%}&nbsp;{{buildType.buildType}}</a></td>
+                  <td><a style="display: block;" href="{% url "builds:run" buildType.id %}">{{buildType.icon}}&nbsp;{{buildType.buildType}}</a></td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -52,7 +52,7 @@
             <tbody>
               {% for buildType in allBuildTypesPerBranch %}
                 <tr>
-                  <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" buildType.buildType run.fmatvecBranch run.hdf5serieBranch run.openmbvBranch run.mbsimBranch %}">{%autoescape off%}{{buildType.icon}}{%endautoescape%}&nbsp;{{buildType.buildType}}</a></td>
+                  <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" buildType.buildType run.fmatvecBranch run.hdf5serieBranch run.openmbvBranch run.mbsimBranch %}">{{buildType.icon}}&nbsp;{{buildType.buildType}}</a></td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -62,7 +62,7 @@
     </div>
   </dd>
   <dt class="col-2">Executor</dt>
-  <dd class="col-10">{%autoescape off%}{{run.executor}}{%endautoescape%}</dd>
+  <dd class="col-10">{{runExecutor}}</dd>
   <dt class="col-2">Called command</dt>
   <dd class="col-10">
     <div class="dropdown">

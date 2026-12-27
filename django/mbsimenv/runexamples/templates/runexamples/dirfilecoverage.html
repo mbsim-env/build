@@ -54,7 +54,7 @@
             <span class="_linkpointer _expandcollapsecontent">{{item.icon}}&nbsp;{{item.name}}</span>
           {% endif %}
         </td>
-        <td>{% autoescape off %}{{ item.rateprogress }}{% endautoescape %}</td>
+        <td>{{ item.rateprogress }}</td>
         <td style="font-weight: bold; text-align: right; color: {{item.color}}">{{item.rate|floatformat:1}}%</td>
         <td style="text-align: right;">{{item.totallines}}</td>
         <td style="text-align: right;">{{item.uncoveredlines}}</td>

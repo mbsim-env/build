@@ -462,7 +462,7 @@ def runAutobuild(s, buildType, addCommand, jobs=max(1,min(round(psutil.virtual_m
     labels={"buildtype": buildType},
     entrypoint=None if not interactive else ["sleep", "infinity"],
     command=([ "--buildType", buildType, "-j", str(jobs),
-               "--executor", '<span class="MBSIMENV_EXECUTOR_MBSIMENV">MBSim-Env</span>',
+               "--executor", 'MBSIMENV||MBSim-Env',
                "--fmatvecBranch", fmatvecBranch,
                "--hdf5serieBranch", hdf5serieBranch,
                "--openmbvBranch", openmbvBranch,

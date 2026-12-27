@@ -69,7 +69,7 @@
           {% if view.request.user.is_authenticated %}
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle text-light" href="#" role="button" data-toggle="dropdown">
-                {% autoescape off %}{{ userAvatarEle }}{% endautoescape %}
+                {{ userAvatarEle }}
               </a>
               <div class="dropdown-menu dropdown-menu-right">
                 <span class="dropdown-item">Logged in as<br/>
