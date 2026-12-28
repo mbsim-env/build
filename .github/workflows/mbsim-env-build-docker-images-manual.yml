@@ -42,6 +42,7 @@ env:
   MSYS2INSTALLERUPDATEBYPUBLIC: ${{ inputs.buildmsys2ucrt64ImageUpdateByPublic && 1 || 0 }}
   MSYS2INSTALLERRSYNCURI: "dockeruser@www.mbsim-env.de:/data/databasemedia/msys2mbsimenv-downloads"
   MSYS2INSTALLERRSYNCPORT: 1122
+  MBSIMENVTAGNAME: ${{ github.ref_name == 'master' && 'latest' || 'staging' }}
 jobs:
   buildImage:
     name: "Build Linux Docker Image"
@@ -54,12 +55,12 @@ jobs:
         run: echo $mbsimenvsec_dockerhubAccessToken | docker login -u fm12 --password-stdin
       - name: "Docker pull build"
         # this is slow but not due to download speed from dockerhub its slow because docker load is already slow
-        run: docker pull mbsimenv/build:${{github.ref_name}}
+        run: docker pull mbsimenv/build:${{env.MBSIMENVTAGNAME}}
       - name: "Docker build"
-        run: docker build -t mbsimenv/build:${{github.ref_name}} --cache-from mbsimenv/build:${{github.ref_name}} -f docker/buildImage/Dockerfile .
+        run: docker build -t mbsimenv/build:${{env.MBSIMENVTAGNAME}} --cache-from mbsimenv/build:${{env.MBSIMENVTAGNAME}} -f docker/buildImage/Dockerfile .
       - name: "Docker push build"
         # this is slow but not due to upload speed to dockerhub its slow because docker save is already slow
-        run: docker push mbsimenv/build:${{github.ref_name}}
+        run: docker push mbsimenv/build:${{env.MBSIMENVTAGNAME}}
   buildmsys2ucrt64Image:
     name: "Bulid MSYS2 Docker Image"
     runs-on: windows-2022
@@ -71,17 +72,17 @@ jobs:
         run: echo $Env:mbsimenvsec_dockerhubAccessToken | docker login -u fm12 --password-stdin
       - name: "Docker pull base"
         # this is slow but not due to download speed from dockerhub its slow because docker load is already slow
-        run: docker pull mbsimenv/buildmsys2ucrt64base:${{github.ref_name}}
+        run: docker pull mbsimenv/buildmsys2ucrt64base:${{env.MBSIMENVTAGNAME}}
       - name: "Docker build base"
         if: ${{inputs.buildmsys2ucrt64baseImage}}
-        run: docker build --isolation=process -t mbsimenv/buildmsys2ucrt64base:${{github.ref_name}} --cache-from mbsimenv/buildmsys2ucrt64base:${{github.ref_name}} -f docker/buildmsys2ucrt64baseImage/Dockerfile .
+        run: docker build --isolation=process -t mbsimenv/buildmsys2ucrt64base:${{env.MBSIMENVTAGNAME}} --cache-from mbsimenv/buildmsys2ucrt64base:${{env.MBSIMENVTAGNAME}} -f docker/buildmsys2ucrt64baseImage/Dockerfile .
       - name: "Docker push base"
         if: ${{inputs.buildmsys2ucrt64baseImage}}
         # this is slow but not due to upload speed to dockerhub its slow because docker save is already slow
-        run: docker push mbsimenv/buildmsys2ucrt64base:${{github.ref_name}}
+        run: docker push mbsimenv/buildmsys2ucrt64base:${{env.MBSIMENVTAGNAME}}
       - name: "Docker pull build"
         # this is slow but not due to download speed from dockerhub its slow because docker load is already slow
-        run: docker pull mbsimenv/buildmsys2ucrt64:${{github.ref_name}}
+        run: docker pull mbsimenv/buildmsys2ucrt64:${{env.MBSIMENVTAGNAME}}
       - name: "Docker build"
         run: >
           docker build
@@ -90,12 +91,12 @@ jobs:
           --build-arg=MSYS2INSTALLERDOWNLOAD="${{env.MSYS2INSTALLERDOWNLOAD}}"
           --build-arg=MSYS2INSTALLERUPDATEBYPUBLIC="${{env.MSYS2INSTALLERUPDATEBYPUBLIC}}"
           --build-arg=MSYS2INSTALLERUPLOAD="${{env.MSYS2INSTALLERUPLOAD}}"
-          --build-arg=MBSIMENVTAGNAME="${{github.ref_name}}"
-          -t mbsimenv/buildmsys2ucrt64:${{github.ref_name}}
-          --cache-from mbsimenv/buildmsys2ucrt64:${{github.ref_name}}
+          --build-arg=MBSIMENVTAGNAME="${{env.MBSIMENVTAGNAME}}"
+          -t mbsimenv/buildmsys2ucrt64:${{env.MBSIMENVTAGNAME}}
+          --cache-from mbsimenv/buildmsys2ucrt64:${{env.MBSIMENVTAGNAME}}
           -f docker/buildmsys2ucrt64Image/Dockerfile .
       - name: "Docker push build"
-        run: docker push mbsimenv/buildmsys2ucrt64:${{github.ref_name}}
+        run: docker push mbsimenv/buildmsys2ucrt64:${{env.MBSIMENVTAGNAME}}
       - name: "Upload msys2 db and cache"
         if: ${{env.MSYS2INSTALLERUPLOAD == 1}}
         run: >
@@ -105,5 +106,5 @@ jobs:
           --env MSYS2INSTALLERRSYNCPORT
           --env MSYS2INSTALLERRSYNCURI
           --entrypoint c:/msys64/usr/bin/bash
-          mbsimenv/buildmsys2ucrt64:${{github.ref_name}}
+          mbsimenv/buildmsys2ucrt64:${{env.MBSIMENVTAGNAME}}
           -l -c /context/msys2_upload.sh
