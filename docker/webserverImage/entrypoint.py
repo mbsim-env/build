@@ -25,6 +25,8 @@ argparser.add_argument("--buildConfig", type=json.loads, default={}, help="Load 
 
 args=argparser.parse_args()
 
+args.jobs = 1 # running builds using cron on the server running the web-page is only done for staging -> use only one job
+
 # check environment
 if "MBSIMENVSERVERNAME" not in os.environ or os.environ["MBSIMENVSERVERNAME"]=="":
   raise RuntimeError("Envvar MBSIMENVSERVERNAME is not defined.")
