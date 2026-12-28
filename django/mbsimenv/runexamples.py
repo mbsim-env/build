@@ -409,7 +409,12 @@ def main():
     # get schema files
     # create mbsimxml schema
     xmlCatalog="/tmp/.runexamples.catalog.xml"
-    if subprocess.call([pj(mbsimBinDir, "mbsimxml"), "--dumpXMLCatalog", exePathConvert(xmlCatalog)])!=0:
+    ret=1
+    try:
+      ret = subprocess.call([pj(mbsimBinDir, "mbsimxml"), "--dumpXMLCatalog", exePathConvert(xmlCatalog)])
+    except:
+      pass
+    if ret!=0:
       xmlCatalog=None
       print("Error: 'mbsimxml --dumpXMLCatalog <file>' failed. Trying to continue without schema files.", file=sys.stderr)
 
