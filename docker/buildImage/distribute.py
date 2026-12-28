@@ -17,7 +17,6 @@ import functools
 import importlib.util
 
 args=None
-platform=None
 distArchive=None
 debugArchive=None
 
@@ -26,15 +25,11 @@ msys2BaseDir=os.path.dirname(os.environ.get("MSYSTEM_PREFIX", "/noneExistent/dir
 def octVersion():
   if sys.platform=="win32":
     return "9.1.0" # msys2win64 build
-  if platform=="win":
-    return "4.4.1" # win64 build
   return "7.3.0" # linux64 build
 
 def pyVersion():
   if sys.platform=="win32":
     return "3.11" # msys2win64 build
-  if platform=="win":
-    return "3.6" # win64 build
   return "3.11" # linux64 build
 
 # a ZipFile like class for 7z (but only for compression and it writes first to a temp-dir and compresses at close())
@@ -72,15 +67,6 @@ class SevenZipFile:
       f.write(string)
 
 def config():
-  # detect platform
-  global platform
-  if os.path.exists(args.prefix+"/bin/openmbv.exe"):
-    platform="win"
-  elif os.path.exists(args.prefix+"/bin/openmbv"):
-    platform="linux"
-  else:
-    raise RuntimeError("Unknown platform")
-
   # find "import deplibs"
   sys.path.append(args.prefix+"/share/mbxmlutils/python")
 
@@ -163,9 +149,9 @@ def rmTreeRetryReadonlyFile(func, path, _):
 
 def addFileToDist(name, arcname, addDepLibs=True, depLibsDir=None):
   if depLibsDir is None:
-    if platform=="linux":
+    if sys.platform=="linux":
       subdir="lib"
-    if platform=="win":
+    if sys.platform=="win32":
       subdir="bin"
     depLibsDir="mbsim-env/"+subdir
 
@@ -199,7 +185,7 @@ def addFileToDist(name, arcname, addDepLibs=True, depLibsDir=None):
     raise RuntimeError("Directory links are not supported.")
   # file link -> add as link and also add the dereferenced file
   if os.path.islink(name):
-    if platform=="win":
+    if sys.platform=="win32":
       return
     link=os.readlink(name) # add also the reference
     if "/" not in link: # link to the same dir -> add the link and its target
@@ -229,8 +215,8 @@ def addFileToDist(name, arcname, addDepLibs=True, depLibsDir=None):
   elif os.path.isfile(name):
     # file type
     content=file_(name)
-    if (platform=="linux" and re.search(r'ELF [0-9]+-bit LSB', content) is not None) or \
-       (platform=="win"   and re.search(r'PE32\+? executable', content) is not None):
+    if (sys.platform=="linux" and re.search(r'ELF [0-9]+-bit LSB', content) is not None) or \
+       (sys.platform=="win32" and re.search(r'PE32\+? executable', content) is not None):
       # binary file
 
       if duplicate(arcname, depLibsDir):
@@ -249,7 +235,7 @@ def addFileToDist(name, arcname, addDepLibs=True, depLibsDir=None):
             subprocess.check_call(["objcopy", "--only-keep-debug", name, tmpDir+"/"+basename+".debug"], stdout=subprocess.DEVNULL)
             subprocess.check_call(["objcopy", "--strip-all", name, tmpDir+"/"+basename], stdout=subprocess.DEVNULL)
             subprocess.check_call(["objcopy", "--add-gnu-debuglink="+tmpDir+"/"+basename+".debug", tmpDir+"/"+basename], stdout=subprocess.DEVNULL)
-            if platform=="linux":
+            if sys.platform=="linux":
               if re.search('ELF [0-9]+-bit LSB', content) is not None:
                 adaptRPATH(tmpDir+"/"+basename, arcname, depLibsDir)
             distArchive.write(tmpDir+"/"+basename, arcname)
@@ -266,7 +252,7 @@ def addFileToDist(name, arcname, addDepLibs=True, depLibsDir=None):
           # stripped binary file
           # copy to tmp dir (to avoid modifying the original file)
           shutil.copy(name, tmpDir+"/"+basename)
-          if platform=="linux":
+          if sys.platform=="linux":
             if re.search('ELF [0-9]+-bit LSB', content) is not None:
               adaptRPATH(tmpDir+"/"+basename, arcname, depLibsDir)
           distArchive.write(tmpDir+"/"+basename, arcname)
@@ -299,7 +285,7 @@ def addStrToDist(text, arcname, exeBit=False):
     tempF=tempfile.NamedTemporaryFile(mode='wt', delete=False)
     tempF.write(text)
     tempF.close()
-    if platform=="linux":
+    if sys.platform=="linux":
       if exeBit:
         os.chmod(tempF.name, 0o755)
     distArchive.write(tempF.name, arcname)
@@ -311,10 +297,10 @@ def addStrToDist(text, arcname, exeBit=False):
 def addReadme():
   print("Add README.txt file", flush=True)
 
-  if platform=="linux":
+  if sys.platform=="linux":
     note="This binary Linux64 build requires a Linux 64-bit operating system."
     scriptExt=""
-  if platform=="win":
+  if sys.platform=="win32":
     note="This binary Win64 build requires a Windows 64-bit operating system."
     scriptExt=".bat"
 
@@ -390,7 +376,7 @@ cd "%%INSTDIR%%\examples\%s"
 def addMBSimEnvTest():
   print("Add test script mbsim-env-test[.bat]", flush=True)
 
-  if platform=="linux":
+  if sys.platform=="linux":
     text=r'''#!/bin/bash
 
 INSTDIR="$(readlink -f $(dirname $0)/..)"
@@ -450,7 +436,7 @@ else
 fi
 ''' % ('\n'.join(map(addMBSimEnvTestExampleLinux, basicExamples())))
 
-  if platform=="win":
+  if sys.platform=="win32":
     text=r'''@echo off
 
 set PWD=%%CD%%
@@ -518,7 +504,7 @@ if "%%ERROR%%"=="" (
 cd "%%PWD%%"
 ''' % ('\n'.join(map(addMBSimEnvTestExampleWin, basicExamples())))
 
-  addStrToDist(text, 'mbsim-env/bin/mbsim-env-test'+('.bat' if platform=="win" else ""), True)
+  addStrToDist(text, 'mbsim-env/bin/mbsim-env-test'+('.bat' if sys.platform=="win32" else ""), True)
 
 
 
@@ -534,7 +520,7 @@ def addOctave():
 
   print("Add octave executable", flush=True)
 
-  if platform=="linux":
+  if sys.platform=="linux":
     tmpDir=tempfile.mkdtemp()
     shutil.copy("/usr/bin/octave-cli", tmpDir+"/octave-cli")
     subprocess.check_call(["patchelf", "--force-rpath", "--set-rpath", "$ORIGIN/../lib", tmpDir+"/octave-cli"])
@@ -546,7 +532,7 @@ $INSTDIR/bin/.octave-cli-envvar "$@"
 '''
     addStrToDist(octaveData, "mbsim-env/bin/octave-cli", True)
     addFileToDist(tmpDir+"/octave-cli", "mbsim-env/bin/.octave-cli-envvar")
-  if platform=="win":
+  if sys.platform=="win32":
     if os.path.exists(f"/3rdparty/local/bin/octave-cli-{octVersion()}.exe"):
       addFileToDist(f"/3rdparty/local/bin/octave-cli-{octVersion()}.exe", "mbsim-env/bin/.octave-cli-envvar.exe")
     if os.path.exists(f"{msys2BaseDir}/ucrt64/bin/octave-cli.exe"):
@@ -561,9 +547,9 @@ set OCTAVE_PATH=%INSTDIR%\bin;%INSTDIR%\lib;%INSTDIR%\share\mbxmlutils\octave
 
   print("Add octave oct files", flush=True)
 
-  if platform=="linux":
+  if sys.platform=="linux":
     addFileToDist(f"/usr/lib/x86_64-linux-gnu/octave/{octVersion()}/oct/x86_64-pc-linux-gnu", f"mbsim-env/lib/x86_64-linux-gnu/octave/{octVersion()}/oct/x86_64-pc-linux-gnu")
-  if platform=="win":
+  if sys.platform=="win32":
     if os.path.isdir(f"/3rdparty/local/lib/octave/{octVersion()}/oct/x86_64-w64-mingw32"):
       addFileToDist(f"/3rdparty/local/lib/octave/{octVersion()}/oct/x86_64-w64-mingw32", f"mbsim-env/lib/octave/{octVersion()}/oct/x86_64-w64-mingw32")
     if os.path.isdir(f"{msys2BaseDir}/ucrt64/lib/octave/{octVersion()}/oct/x86_64-w64-mingw32"):
@@ -575,7 +561,7 @@ def addPython():
   print("Add python files", flush=True)
 
   # add python executable
-  if platform=="linux":
+  if sys.platform=="linux":
     pythonData='''#!/bin/bash
 INSTDIR="$(readlink -f $(dirname $0)/..)"
 export LD_LIBRARY_PATH="$INSTDIR/lib:$INSTDIR/../mbsim-env-python-site-packages/lib"
@@ -585,7 +571,7 @@ $INSTDIR/bin/.python-envvar "$@"
 '''
     addStrToDist(pythonData, "mbsim-env/bin/python", True)
     addFileToDist(f"/usr/bin/python{pyVersion()}", "mbsim-env/bin/.python-envvar")
-  if platform=="win":
+  if sys.platform=="win32":
     for python in ["python", "pythonw"]:
       pythonData=fr'''@echo off
 set INSTDIR=%~dp0..
@@ -620,7 +606,7 @@ if hasattr(os, "add_dll_directory"):
     addStrToDist(pythonData, "mbsim-env/lib/site-packages/sitecustomize.py")
 
   # add pip executable
-  if platform=="linux":
+  if sys.platform=="linux":
     pipData='''#!/bin/bash
 INSTDIR="$(readlink -f $(dirname $0)/..)"
 export PIP_TARGET=$INSTDIR/../mbsim-env-python-site-packages
@@ -630,7 +616,7 @@ export PYTHONPATH=$INSTDIR/../mbsim-env-python-site-packages
 $INSTDIR/bin/python -m pip "$@"
 '''
     addStrToDist(pipData, "mbsim-env/bin/pip", True)
-  if platform=="win":
+  if sys.platform=="win32":
     pipData=r'''@echo off
 set INSTDIR=%~dp0..
 set PIP_TARGET=%INSTDIR%\..\mbsim-env-python-site-packages
@@ -640,10 +626,10 @@ set PYTHONPATH=%INSTDIR%\..\mbsim-env-python-site-packages;%INSTDIR%\lib;%INSTDI
 '''
     addStrToDist(pipData, "mbsim-env/bin/pip.bat", True)
 
-  if platform=="linux":
+  if sys.platform=="linux":
     subdir=f"lib/python{pyVersion()}"
     pysrcdirs=[f"/usr/local/lib/python{pyVersion()}", f"/usr/lib/python3", f"/usr/lib/python{pyVersion()}", ] # search packages in this order
-  if platform=="win":
+  if sys.platform=="win32":
     subdir=f"lib/python{pyVersion()}"
     if os.path.isdir("/3rdparty/local/python-win64/Lib"):
       pysrcdirs=["/3rdparty/local/python-win64/Lib"] # search packages in this order
@@ -780,7 +766,7 @@ if "MPLCONFIGDIR" not in os.environ:
   copySitePackages.alreadyAdded=set()
   for pysrcdir in pysrcdirs:
     # on Windows copy also the DLLs dir
-    if platform=="win":
+    if sys.platform=="win32":
       if os.path.isdir(pysrcdir+"/../DLLs"):
         for f in os.listdir(pysrcdir+"/../DLLs"):
           addFileToDist(pysrcdir+"/../DLLs/"+f, "mbsim-env/DLLs/"+f)
@@ -795,14 +781,14 @@ if "MPLCONFIGDIR" not in os.environ:
 
   copySitePackages(sitePackages, pysrcdirs, "mbsim-env/"+subdir+"/"+siteDistPackagesDir)
 
-  if platform=="linux":
+  if sys.platform=="linux":
     subdir="lib"
-  if platform=="win":
+  if sys.platform=="win32":
     subdir="bin"
   copySitePackages(sitePackagesOpt, pysrcdirs, "mbsim-env-python-site-packages", "mbsim-env-python-site-packages/"+subdir)
 
   # on debian matplotlibrc needs special handling (matplotlibrc may not be contained in the standard path -> copy from /etc/)
-  if platform=="linux":
+  if sys.platform=="linux":
     if os.path.exists("/etc/matplotlibrc"):
       addFileToDist("/etc/matplotlibrc", "mbsim-env-python-site-packages/matplotlib/mpl-data/matplotlibrc", addDepLibs=False)
 
@@ -824,10 +810,10 @@ def addHDF5Tools():
     "h5stat",
     "h5unjam",
   ]
-  if platform=="linux":
+  if sys.platform=="linux":
     for t in tools:
       addFileToDist(f"/usr/bin/{t}", f"mbsim-env/bin/{t}")
-  if platform=="win":
+  if sys.platform=="win32":
     for t in tools:
       addFileToDist(f"{msys2BaseDir}/ucrt64/bin/{t}-shared.exe", f"mbsim-env/bin/{t}-shared.exe")
 
@@ -862,10 +848,10 @@ def main():
   print("", flush=True)
 
   global distArchive, debugArchive
-  if platform=="linux":
+  if sys.platform=="linux":
     distArchiveName="mbsim-env-linux64-shared-build-xxx.7z"
     debugArchiveName="mbsim-env-linux64-shared-build-xxx-debug.7z"
-  if platform=="win":
+  if sys.platform=="win32":
     distArchiveName="mbsim-env-win64-shared-build-xxx.7z"
     debugArchiveName="mbsim-env-win64-shared-build-xxx-debug.7z"
   distArchive=SevenZipFile(args.outDir+"/"+distArchiveName, mode='w')
