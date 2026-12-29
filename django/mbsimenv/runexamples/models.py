@@ -164,11 +164,11 @@ class Example(django.db.models.Model):
                                run__build_run__openmbvBranch=self.run.build_run.openmbvBranch,
                                run__build_run__mbsimBranch=self.run.build_run.mbsimBranch,
                                exampleName=self.exampleName).\
-                             order_by("-startTime").first()
+                             order_by("-run__startTime").first()
     else:
       return Example.objects.filter(run__buildType=self.run.buildType,
                                exampleName=self.exampleName).\
-                             order_by("-startTime").first()
+                             order_by("-run__startTime").first()
   def getNext(self):
     if self.run.build_run:
       ret=Example.objects.filter(run__buildType=self.run.buildType,

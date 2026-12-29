@@ -81,9 +81,25 @@ class ResultPageTests(TempMediaResultTestCase):
     self.assertEqual(response.status_code, 302)
     self.assertEqual(response["Location"], reverse("runexamples:xmloutput", args=[ex2.id]))
 
+    response = self.client.get(reverse("runexamples:xmloutput", args=[ex1.id]) + "?current=1")
+    self.assertEqual(response.status_code, 302)
+    self.assertEqual(response["Location"], reverse("runexamples:xmloutput", args=[ex2.id]))
+
+    response = self.client.get(reverse("runexamples:xmloutput", args=[ex2.id]) + "?previous=1")
+    self.assertEqual(response.status_code, 302)
+    self.assertEqual(response["Location"], reverse("runexamples:xmloutput", args=[ex1.id]))
+
     response = self.client.get(reverse("runexamples:compareresult", args=[ex1.id]) + "?next=1")
     self.assertEqual(response.status_code, 302)
     self.assertEqual(response["Location"], reverse("runexamples:compareresult", args=[ex2.id]))
+
+    response = self.client.get(reverse("runexamples:compareresult", args=[ex1.id]) + "?current=1")
+    self.assertEqual(response.status_code, 302)
+    self.assertEqual(response["Location"], reverse("runexamples:compareresult", args=[ex2.id]))
+
+    response = self.client.get(reverse("runexamples:compareresult", args=[ex2.id]) + "?previous=1")
+    self.assertEqual(response.status_code, 302)
+    self.assertEqual(response["Location"], reverse("runexamples:compareresult", args=[ex1.id]))
 
 
 class CompareResultModelTests(TestCase):

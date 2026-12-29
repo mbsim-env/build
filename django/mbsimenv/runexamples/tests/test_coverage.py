@@ -95,4 +95,22 @@ class CoverageViewTests(TestCase):
     self.assertContains(response, "https://raw.example/abc123/foo.cpp")
     get.assert_called_once_with("https://raw.example/abc123/foo.cpp")
 
+  def test_file_coverage_upstream_error_is_displayed(self):
+    absfile = "/mbsim-env/mbsim/foo.cpp"
+    url = reverse(
+      "runexamples:filecoverage",
+      args=[self.run.id, 2, urllib.parse.quote(absfile, safe="")],
+    )
+    upstream = mock.Mock(status_code=404, content=b"not found")
+    with mock.patch("runexamples.views.requests.get", return_value=upstream) as get:
+      response = self.client.get(url)
+    self.assertEqual(response.status_code, 200)
+    self.assertContains(response, "Cannot get raw file content.")
+    self.assertNotContains(response, "not found")
+    get.assert_called_once_with("https://raw.example/abc123/foo.cpp")
+
+    with mock.patch("runexamples.views.requests.get", return_value=upstream):
+      response = self.client.head(url)
+    self.assertEqual(response.status_code, 200)
+
 

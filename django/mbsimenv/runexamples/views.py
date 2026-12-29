@@ -1013,7 +1013,12 @@ class FileCoverage(base.views.Base):
     context['filesource']=sourcefile
     response=requests.get(sourcefile)
     if response.status_code!=200:
-      return django.http.HttpResponseBadRequest("Cannot get raw file content from github.")
+      context["htmltree"]=[{
+        "linenr": 1,
+        "callcount": -1,
+        "line": "Cannot get raw file content.",
+      }]
+      return context
     filecontent=response.content
 
     htmltree=[]

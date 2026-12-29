@@ -46,10 +46,12 @@ class RunExampleModelTests(TestCase):
     ex3 = make_example(run3, exampleName="xml/nav", runResult=runexamples.models.Example.RunResult.FAILED)
     make_example(run1, exampleName="xml/other")
 
+    self.assertEqual(ex1.getCurrent(), ex2)
     self.assertEqual(ex1.getNext(), ex2)
     self.assertEqual(ex2.getPrevious(), ex1)
     self.assertEqual(ex2.getNext(), ex2)
     self.assertEqual(ex1.getPrevious(), ex1)
+    self.assertEqual(ex3.getCurrent(), ex3)
     self.assertEqual(ex1.getNext().exampleName, "xml/nav")
 
 
