@@ -155,7 +155,12 @@ def addFileToDist(name, arcname, addDepLibs=True, depLibsDir=None):
       subdir="bin"
     depLibsDir="mbsim-env/"+subdir
 
-  import deplibs
+  try:
+    import deplibs
+  except:
+    # if deplibs is not found just create a dummy (skip all dependent files)
+    import types
+    deplibs = types.SimpleNamespace(depLibs=lambda x: [])
 
   def duplicate(arcname, depLibsDir):
     if depLibsDir is None:
