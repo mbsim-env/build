@@ -17,7 +17,7 @@
   <dt class="col-2">Coverage</dt>
   <dd class="col-10">
     {{ rateprogress }}
-    <span class="font-weight-bold" style="color: {{color}}">{{rate|floatformat:1}}%
+    <span class="font-weight-bold" style="color: {{color}}">{{rate|floatformat:1}}%</span>
   </dd>
   <dt class="col-2">Navigate</dt>
   <dd class="col-10">
@@ -42,27 +42,13 @@
         style="border-bottom: 1px solid #dee2e6;"
       {% endif %}
       >
-        <td class=
-          {% if item.callcount == 0 %}
-            "table-danger"
-          {% elif item.callcount > 0 %}
-            "table-success"
-          {% else %}
-            ""
-          {% endif %}
+        <td class="{% if item.callcount == 0 %}table-danger{% elif item.callcount > 0 %}table-success{% endif %}"
           style="padding: 0pt; padding-left: 0.5em; padding-right: 0.5em; border-left: 1px solid #dee2e6; text-align: right;">
           {% if item.callcount >= 0 %}
             <span style="white-space: pre;">{{item.callcount}}</span>
           {% endif %}
         </td>
-        <td class=
-          {% if item.callcount == 0 %}
-            "table-danger"
-          {% elif item.callcount > 0 %}
-            "table-success"
-          {% else %}
-            ""
-          {% endif %}
+        <td class="{% if item.callcount == 0 %}table-danger{% elif item.callcount > 0 %}table-success{% endif %}"
           style="padding: 0pt; padding-left: 0.5em; padding-right: 0.5em; border-left: 1px solid #dee2e6; border-right: 1px solid #dee2e6; text-align: right;">
           <span style="white-space: pre;">{{item.linenr}}</span>
         </td>

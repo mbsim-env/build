@@ -18,7 +18,7 @@
 access token on GitHub at any time. Revoking this access token will revoke any access of this service on your GitHub account.
 Your GitHub password is not known or checked by this server.</p>
 
-<form method="POST" action="{% url 'github_login' %}">
+<form method="post" action="{% url 'github_login' %}">
   {% csrf_token %}
   <button type="submit" class="btn btn-success">Login</button>
 </form>
