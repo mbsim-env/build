@@ -63,8 +63,8 @@ def make_repo(run, repoName="fmatvec", **kwargs):
     "updateCommitID": "0123456789abcdef0123456789abcdef01234567",
     "updateMsg": "commit message",
     "updateAuthor": "author",
-    "branchURL": "https://github.com/mbsim-env/{repo}/tree/{branch}",
-    "commitURL": "https://github.com/mbsim-env/{repo}/commit/{sha}",
+    "branchURL": "https://github.com/mbsim-env/%s/tree/{branch}" % repoName,
+    "commitURL": "https://github.com/mbsim-env/%s/commit/{sha}" % repoName,
     "sourcefileURL": "https://raw.example/{sha}/{repofile}",
   }
   defaults.update(kwargs)

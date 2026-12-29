@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
+import base.views
 import service.views
 
 

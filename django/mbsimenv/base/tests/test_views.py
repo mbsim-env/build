@@ -1,10 +1,11 @@
 import os
 import shutil
 import tempfile
+import unittest.mock as mock
 
 from django.core.exceptions import SuspiciousFileOperation
 from django.http import Http404
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 import base.views
@@ -199,3 +200,108 @@ class LogoutTests(TestCase):
     self.assertEqual(response.status_code, 302)
     self.assertEqual(response["Location"], reverse("base_userprofile"))
     self.assertNotIn("_auth_user_id", client.session)
+
+
+class UserProfileSocialAccountTests(TestCase):
+  def test_avatar_from_social_account_is_rendered(self):
+    from allauth.socialaccount.models import SocialAccount
+
+    user = make_user()
+    client = Client()
+    client.force_login(user)
+    SocialAccount.objects.create(user=user, provider="github", uid="u1", extra_data={})
+    with mock.patch(
+      "allauth.socialaccount.models.SocialAccount.get_avatar_url",
+      return_value="https://avatars.example/u1.png",
+    ):
+      response = client.get(reverse("base:list_octicons"))
+    self.assertEqual(response.status_code, 200)
+    self.assertContains(response, "https://avatars.example/u1.png")
+
+  def test_user_profile_with_github_login_and_social_account(self):
+    from allauth.socialaccount.models import SocialAccount, SocialApp
+
+    SocialApp.objects.create(provider="github", name="GitHub", client_id="client-id", secret="secret")
+    user = make_user()
+    client = Client()
+    client.force_login(user)
+    SocialAccount.objects.create(user=user, provider="github", uid="u2", extra_data={"login": "octocat"})
+    with mock.patch(
+      "allauth.socialaccount.models.SocialAccount.get_avatar_url",
+      return_value="https://avatars.example/u2.png",
+    ), mock.patch("base.helper.GithubCache.getAccessToken", return_value="token"):
+      response = client.get(reverse("base_userprofile"))
+    self.assertEqual(response.status_code, 200)
+    self.assertContains(response, "https://avatars.example/u2.png")
+    self.assertContains(response, "client-id")
+    self.assertContains(response, "&lt;not shown for security reasons&gt;", html=False)
+    self.assertEqual(response.context["socialUser"].uid, "u2")
+    self.assertEqual(response.context["githubAccessTokenDummy"], "<not shown for security reasons>")
+
+  def test_file_download_allowed_object_without_file_returns_404(self):
+    manual = service.models.Manual.objects.create(
+      id="empty-manual",
+      manualName="Empty",
+      resultOK=True,
+      resultOutput="ok",
+    )
+    response = self.client.get(
+      reverse("base:fileDownloadFromDB", args=["service", "Manual", manual.id, "manualFile"])
+    )
+    self.assertEqual(response.status_code, 404)
+
+  def test_get_allowed_db_object_returns_404_for_unknown_model_class(self):
+    with mock.patch("django.apps.apps.get_model", return_value=None):
+      with self.assertRaises(Http404):
+        base.views.getAllowedDBObject(
+          base.views.ALLOWED_TEXT_FIELDS,
+          "builds",
+          "Run",
+          "1",
+          "distributionOutput",
+        )
+
+
+class RobotsResolverErrorTests(TestCase):
+  def setUp(self):
+    from django.urls import URLPattern, URLResolver
+
+    self.URLPattern = URLPattern
+    self.URLResolver = URLResolver
+    base.views.getRobotsStr.cache_clear()
+    self.addCleanup(base.views.getRobotsStr.cache_clear)
+
+  def pattern(self, pattern, robots):
+    p = mock.Mock(spec=self.URLPattern)
+    p.pattern = pattern
+    p.robots = robots
+    return p
+
+  def resolver(self, pattern, robots, patterns):
+    r = mock.Mock(spec=self.URLResolver)
+    r.pattern = pattern
+    r.robots = robots
+    r.url_patterns = patterns
+    return r
+
+  def test_duplicate_path_with_conflicting_robots_raises(self):
+    root = self.resolver("", True, [
+      self.pattern("same/", True),
+      self.pattern("same/", False),
+    ])
+    with mock.patch("django.urls.get_resolver", return_value=root):
+      with self.assertRaises(RuntimeError):
+        base.views.getRobotsStr()
+
+  def test_unknown_url_pattern_type_raises(self):
+    root = self.resolver("", True, [mock.Mock(pattern="bad/")])
+    with mock.patch("django.urls.get_resolver", return_value=root):
+      with self.assertRaises(RuntimeError):
+        base.views.getRobotsStr()
+
+  def test_disallowed_child_under_disallowed_parent_raises(self):
+    child_resolver = self.resolver("parent/", False, [self.pattern("child/", True)])
+    root = self.resolver("", True, [child_resolver])
+    with mock.patch("django.urls.get_resolver", return_value=root):
+      with self.assertRaises(RuntimeError):
+        base.views.getRobotsStr()

@@ -1,5 +1,6 @@
 import datetime
 import json
+import os
 import shutil
 import tempfile
 import unittest.mock as mock
@@ -13,6 +14,8 @@ import runexamples.models
 from base.tests.factories import (
   attach_file,
   make_build_run,
+  make_example,
+  make_example_run,
   make_example_static,
   make_repo,
   make_tool,
@@ -202,6 +205,14 @@ class CreateUniqueRunIDTests(TestCase):
       response = self.post(client=client)
     self.assertEqual(response.status_code, 200)
 
+  def test_secret_lookup_exception_returns_403(self):
+    with mock.patch(
+      "builds.views.mbsimenvSecrets.getSecrets",
+      side_effect=RuntimeError("secret failure"),
+    ):
+      response = self.post()
+    self.assertEqual(response.status_code, 403)
+
 
 class BuildDistributionFileTests(TestCase):
   def setUp(self):
@@ -295,3 +306,208 @@ class ToolDataTableTests(TestCase):
     self.assertFalse(visibility["makeCheck"])
     self.assertFalse(visibility["doc"])
     self.assertFalse(visibility["xmldoc"])
+
+
+class BuildModelReferenceTests(TestCase):
+  def setUp(self):
+    super().setUp()
+    self.media_root = tempfile.mkdtemp(prefix="mbsimenv-test-media-")
+    self.settings_override = override_settings(MEDIA_ROOT=self.media_root)
+    self.settings_override.enable()
+    self.addCleanup(self.settings_override.disable)
+    self.addCleanup(shutil.rmtree, self.media_root, ignore_errors=True)
+
+  def test_unsaved_run_distribution_filename_setters_save_instance(self):
+    run = builds.models.Run(
+      buildType="linux64-ci",
+      executor="executor",
+      command="command",
+      startTime=timezone.now(),
+    )
+    self.assertIsNone(run.id)
+    run.distributionFileName = "distribution.7z"
+    self.assertIsNotNone(run.id)
+    self.assertEqual(run.distributionFile.name, "builds_Run_%d_distribution.7z" % run.id)
+    self.assertEqual(run.distributionFileName, "distribution.7z")
+    run.distributionDebugFileName = "debug.7z"
+    self.assertEqual(run.distributionDebugFile.name, "builds_Run_%d_debug.7z" % run.id)
+    self.assertEqual(run.distributionDebugFileName, "debug.7z")
+
+  def test_unsaved_run_debug_distribution_filename_setter_saves_instance(self):
+    run = builds.models.Run(
+      buildType="linux64-ci",
+      executor="executor",
+      command="command",
+      startTime=timezone.now(),
+    )
+    self.assertIsNone(run.id)
+    run.distributionDebugFileName = "debug.7z"
+    self.assertIsNotNone(run.id)
+    self.assertEqual(run.distributionDebugFile.name, "builds_Run_%d_debug.7z" % run.id)
+    self.assertEqual(run.distributionDebugFileName, "debug.7z")
+
+  def test_run_get_current_instance_method(self):
+    older = make_build_run(startTime=timezone.now() - datetime.timedelta(hours=2))
+    newer = make_build_run(startTime=timezone.now() - datetime.timedelta(hours=1))
+    self.assertEqual(older.getCurrent(), newer)
+    self.assertEqual(newer.getCurrent(), newer)
+
+  def test_deleting_run_removes_distribution_files(self):
+    run = make_build_run()
+    attach_file(run, "distributionFile", "builds_Run_%d_dist.7z" % run.id, b"dist")
+    attach_file(run, "distributionDebugFile", "builds_Run_%d_debug.7z" % run.id, b"debug")
+    run.refresh_from_db()
+    dist_path = run.distributionFile.path
+    debug_path = run.distributionDebugFile.path
+    self.assertTrue(os.path.exists(dist_path))
+    self.assertTrue(os.path.exists(debug_path))
+    run.delete()
+    self.assertFalse(os.path.exists(dist_path))
+    self.assertFalse(os.path.exists(debug_path))
+
+
+class BuildRunViewAdditionalTests(TestCase):
+  def test_run_page_with_repos_examples_and_sha_links(self):
+    now = timezone.now()
+    run = make_build_run(
+      startTime=now,
+      fmatvecUpdateCommitID="fsha",
+      hdf5serieUpdateCommitID="hsha",
+      openmbvUpdateCommitID="osha",
+      mbsimUpdateCommitID="msha",
+    )
+    for repo_name in ["mbsim", "fmatvec", "hdf5serie", "openmbv", "other"]:
+      make_repo(run, repoName=repo_name, updateCommitID="fsha")
+    passing_run = make_example_run(build_run=run, buildType="linux64-dailydebug")
+    make_example(passing_run)
+    failing_run = make_example_run(build_run=run, buildType="linux64-dailydebug")
+    make_example(failing_run, runResult=runexamples.models.Example.RunResult.FAILED)
+
+    make_build_run(
+      buildType="msys2win64-dailyrelease",
+      startTime=now - datetime.timedelta(hours=4),
+      fmatvecUpdateCommitID="fsha",
+      hdf5serieUpdateCommitID="hsha",
+      openmbvUpdateCommitID="osha",
+      mbsimUpdateCommitID="msha",
+    )
+    make_build_run(
+      buildType="linux64-ci",
+      startTime=now - datetime.timedelta(hours=3),
+      fmatvecUpdateCommitID="fsha",
+      hdf5serieUpdateCommitID="hsha",
+      openmbvUpdateCommitID="osha",
+      mbsimUpdateCommitID="msha",
+    )
+    make_build_run(
+      buildType="linux64-ci",
+      startTime=now - datetime.timedelta(hours=1),
+      fmatvecUpdateCommitID="fsha",
+      hdf5serieUpdateCommitID="hsha",
+      openmbvUpdateCommitID="osha",
+      mbsimUpdateCommitID="msha",
+    )
+
+    response = self.client.get(reverse("builds:run", args=[run.id]))
+    self.assertEqual(response.status_code, 200)
+    self.assertContains(response, "fmatvec")
+    self.assertContains(response, "other")
+    self.assertContains(response, "https://github.com/mbsim-env/fmatvec/tree/master")
+    self.assertContains(response, "https://github.com/mbsim-env/fmatvec/commit/fsha")
+    self.assertFalse(response.context["examplesAllOK"])
+    by_type = {entry["buildType"]: entry for entry in response.context["allBuildTypesPerSHA"]}
+    self.assertEqual(set(by_type), {"linux64-ci", "msys2win64-dailyrelease"})
+    self.assertTrue(response.context["allBuildTypesPerBranch"])
+
+  def test_run_page_without_branch_or_sha_metadata(self):
+    run = make_build_run(
+      fmatvecBranch="",
+      hdf5serieBranch="",
+      openmbvBranch="",
+      mbsimBranch="",
+      fmatvecUpdateCommitID="",
+      hdf5serieUpdateCommitID="",
+      openmbvUpdateCommitID="",
+      mbsimUpdateCommitID="",
+    )
+    response = self.client.get(reverse("builds:run", args=[run.id]))
+    self.assertEqual(response.status_code, 200)
+    self.assertIsNone(response.context["allBuildTypesPerSHA"])
+    self.assertIsNone(response.context["allBuildTypesPerBranch"])
+
+  def test_release_distribution_requires_post_and_permission_logic(self):
+    run = make_build_run()
+    url = reverse("builds:releaseDistribution", args=[run.id])
+    self.assertEqual(self.client.get(url).status_code, 405)
+
+
+class ToolDataTableAdditionalTests(TestCase):
+  def setUp(self):
+    self.build_run = make_build_run()
+    make_tool(self.build_run, toolName="none", willFail=True)
+    make_tool(
+      self.build_run,
+      toolName="all-true",
+      configureOK=True,
+      makeOK=True,
+      makeCheckOK=True,
+      docOK=True,
+      xmldocOK=True,
+    )
+    make_tool(
+      self.build_run,
+      toolName="all-false",
+      configureOK=False,
+      makeOK=False,
+      makeCheckOK=False,
+      docOK=False,
+      xmldocOK=False,
+    )
+    self.url = reverse("builds:datatable_tool", args=[self.build_run.id])
+    self.columns = [
+      {"data": "tool"},
+      {"data": "configure"},
+      {"data": "make"},
+      {"data": "makeCheck"},
+      {"data": "doc"},
+      {"data": "xmldoc"},
+    ]
+
+  def test_all_tool_status_columns_and_sort_keys(self):
+    for sort_index in range(len(self.columns)):
+      payload = {
+        "draw": sort_index,
+        "start": 0,
+        "length": 10,
+        "search": {"value": ""},
+        "columns": self.columns,
+        "order": [{"column": sort_index, "dir": "asc"}],
+      }
+      response = self.client.post(
+        self.url,
+        data=json.dumps(payload),
+        content_type="application/json",
+      )
+      self.assertEqual(response.status_code, 200)
+      body = response.json()
+      self.assertEqual(body["recordsTotal"], 3)
+      rows = {row["tool"].split(">")[1].split("<")[0]: row for row in body["data"]}
+      self.assertIn("none", rows)
+      self.assertIn("all-true", rows)
+      self.assertIn("all-false", rows)
+      for column in ["configure", "make", "makeCheck", "doc", "xmldoc"]:
+        self.assertEqual(rows["none"][column], "")
+        self.assertIn("passed", rows["all-true"][column])
+        self.assertIn("failed", rows["all-false"][column])
+
+    visibility = self.client.post(self.url + "?columnsVisible=1").json()["columnsVisibility"]
+    self.assertTrue(all(visibility[col] for col in ["tool", "configure", "make", "makeCheck", "doc", "xmldoc"]))
+
+  def test_tool_columns_visibility_empty_run(self):
+    empty_run = make_build_run(buildType="linux64-ci", startTime=timezone.now() - datetime.timedelta(days=1))
+    response = self.client.post(reverse("builds:datatable_tool", args=[empty_run.id]) + "?columnsVisible=1")
+    self.assertEqual(response.status_code, 200)
+    visibility = response.json()["columnsVisibility"]
+    self.assertTrue(visibility["tool"])
+    self.assertFalse(visibility["configure"])
+    self.assertFalse(visibility["make"])

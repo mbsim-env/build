@@ -1,6 +1,6 @@
 import json
 
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 
 import base.views
 from base.tests.factories import make_build_run
@@ -146,3 +146,56 @@ class DataTableTests(TestCase):
     )
     self.assertEqual(body["data"][0]["buildType"], "")
     self.assertNotIn("Traceback", response.content.decode())
+
+
+class DataTableAdditionalBranchTests(TestCase):
+  @classmethod
+  def setUpTestData(cls):
+    cls.build_run = make_build_run(buildType="alpha-ci")
+
+  def base_payload(self, **kwargs):
+    payload = {
+      "draw": 1,
+      "start": 0,
+      "length": 10,
+      "search": {"value": ""},
+      "columns": [{"data": "buildType"}],
+      "order": [],
+    }
+    payload.update(kwargs)
+    return payload
+
+  def test_explicit_col_sort_key_is_used(self):
+    class SortKeyDataTable(RunDataTable):
+      def colSortKey_buildType(self, ds):
+        return "z-" + ds.buildType
+
+    SortKeyDataTable.model = self.build_run.__class__
+    request = RequestFactory().post(
+      "/dt/",
+      data=json.dumps({
+        "draw": 1,
+        "start": 0,
+        "length": 10,
+        "search": {"value": ""},
+        "columns": [{"data": "buildType"}],
+        "order": [{"column": 0, "dir": "asc"}],
+      }),
+      content_type="application/json",
+    )
+    response = SortKeyDataTable.as_view()(request)
+    self.assertEqual(response.status_code, 200)
+    self.assertEqual(json.loads(response.content)["data"][0]["buildType"], "alpha-ci")
+
+  def test_debug_error_response_contains_escaped_traceback(self):
+    request = RequestFactory().post(
+      "/test-datatable/",
+      data=json.dumps(self.base_payload(columns=[{"data": "missingColumn"}])),
+      content_type="application/json",
+    )
+    RunDataTable.model = self.build_run.__class__
+    with override_settings(DEBUG=True):
+      response = RunDataTable.as_view()(request)
+    body = json.loads(response.content)
+    self.assertIn("Traceback", body["data"][0]["missingColumn"])
+    self.assertEqual(body["data"][0]["DT_RowClass"], "table-danger")

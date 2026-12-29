@@ -14,6 +14,8 @@ from base.tests.factories import (
   make_example,
   make_example_run,
   make_example_static,
+  make_valgrind,
+  make_xml_output,
 )
 
 
@@ -245,3 +247,271 @@ class ExampleDataTableTests(TestCase):
     self.assertTrue(vis["time"])
     self.assertTrue(vis["refTime"])
     self.assertFalse(vis["webApp"])
+
+
+class RunPageAdditionalContextTests(TestCase):
+  def test_run_page_with_sha_and_branch_matches_and_enable_update(self):
+    now = timezone.now()
+    build_run = make_build_run(
+      buildType="linux64-dailydebug",
+      startTime=now,
+      fmatvecBranch="master",
+      hdf5serieBranch="master",
+      openmbvBranch="master",
+      mbsimBranch="master",
+      fmatvecUpdateCommitID="fsha",
+      hdf5serieUpdateCommitID="hsha",
+      openmbvUpdateCommitID="osha",
+      mbsimUpdateCommitID="msha",
+    )
+    run = make_example_run(
+      build_run=build_run,
+      buildType="linux64-dailydebug",
+      startTime=now,
+    )
+    for build_type, offset in [
+      ("linux64-ci", 3600),
+      ("msys2win64-dailyrelease", 1800),
+    ]:
+      other_build = make_build_run(
+        buildType=build_type,
+        startTime=now - datetime.timedelta(seconds=offset),
+        fmatvecBranch="master",
+        hdf5serieBranch="master",
+        openmbvBranch="master",
+        mbsimBranch="master",
+        fmatvecUpdateCommitID="fsha",
+        hdf5serieUpdateCommitID="hsha",
+        openmbvUpdateCommitID="osha",
+        mbsimUpdateCommitID="msha",
+      )
+      make_example_run(
+        build_run=other_build,
+        buildType=build_type,
+        startTime=now - datetime.timedelta(seconds=offset),
+      )
+    later_build = make_build_run(
+      buildType="linux64-ci",
+      startTime=now - datetime.timedelta(seconds=600),
+      fmatvecBranch="master",
+      hdf5serieBranch="master",
+      openmbvBranch="master",
+      mbsimBranch="master",
+      fmatvecUpdateCommitID="fsha",
+      hdf5serieUpdateCommitID="hsha",
+      openmbvUpdateCommitID="osha",
+      mbsimUpdateCommitID="msha",
+    )
+    later_run = make_example_run(
+      build_run=later_build,
+      buildType="linux64-ci",
+      startTime=now - datetime.timedelta(seconds=600),
+    )
+
+    client, _ = make_client()
+    response = client.get(reverse("runexamples:run", args=[run.id]))
+    self.assertEqual(response.status_code, 200)
+    self.assertTrue(response.context["enableUpdate"])
+    shas = {entry["buildType"]: entry for entry in response.context["allBuildTypesPerSHA"]}
+    self.assertIn("linux64-ci", shas)
+    self.assertEqual(shas["linux64-ci"]["id"], later_run.id)
+    self.assertIn("icon", shas["linux64-ci"])
+    branches = {entry["buildType"]: entry for entry in response.context["allBuildTypesPerBranch"]}
+    self.assertIn("linux64-ci", branches)
+    self.assertIn("msys2win64-dailyrelease", branches)
+    self.assertIn("icon", branches["linux64-ci"])
+
+  def test_run_page_with_build_run_missing_branch_sets_none(self):
+    build_run = make_build_run(
+      buildType="linux64-ci",
+      fmatvecBranch="",
+      hdf5serieBranch="master",
+      openmbvBranch="master",
+      mbsimBranch="master",
+      fmatvecUpdateCommitID="",
+      hdf5serieUpdateCommitID="",
+      openmbvUpdateCommitID="",
+      mbsimUpdateCommitID="",
+    )
+    run = make_example_run(build_run=build_run, buildType="linux64-ci")
+    response = self.client.get(reverse("runexamples:run", args=[run.id]))
+    self.assertEqual(response.status_code, 200)
+    self.assertIsNone(response.context["allBuildTypesPerSHA"])
+    self.assertIsNone(response.context["allBuildTypesPerBranch"])
+
+
+class ExampleDataTableAdditionalTests(TestCase):
+  def setUp(self):
+    self.build_run = make_build_run(
+      buildType="linux64-dailydebug",
+      distributionFile="dist.7z",
+      fmatvecBranch="master",
+      hdf5serieBranch="master",
+      openmbvBranch="master",
+      mbsimBranch="master",
+    )
+    self.run = make_example_run(
+      build_run=self.build_run,
+      buildType="linux64-dailydebug",
+    )
+    self.columns = [
+      {"data": "example"},
+      {"data": "run"},
+      {"data": "time"},
+      {"data": "refTime"},
+      {"data": "guiTest"},
+      {"data": "ref"},
+      {"data": "webApp"},
+      {"data": "dep"},
+      {"data": "xmlOut"},
+    ]
+    self.url = reverse("runexamples:datatable_example", args=[self.run.id])
+
+  def payload(self, order=None):
+    return {
+      "draw": 1,
+      "start": 0,
+      "length": 50,
+      "search": {"value": ""},
+      "columns": self.columns,
+      "order": order or [],
+    }
+
+  def populate(self):
+    static = runexamples.models.ExampleStatic.objects.create(
+      exampleName="xml/with-static",
+      update=True,
+      refTime=datetime.timedelta(seconds=10),
+    )
+    ex_passed = make_example(
+      self.run,
+      exampleName="xml/with-static",
+      runResult=runexamples.models.Example.RunResult.PASSED,
+      time=datetime.timedelta(seconds=12),
+      deprecatedNr=0,
+      webappOpenmbv=True,
+      webappHdf5serie=True,
+      webappMbsimgui=True,
+      guiTestOpenmbvOK=runexamples.models.Example.GUITestResult.PASSED,
+      guiTestHdf5serieOK=runexamples.models.Example.GUITestResult.WARNING,
+      guiTestMbsimguiOK=runexamples.models.Example.GUITestResult.FAILED,
+    )
+    runexamples.models.CompareResultFile.objects.create(
+      example=ex_passed, h5Filename="passed.h5"
+    )
+    ex_failed = make_example(
+      self.run,
+      exampleName="xml/failed",
+      runResult=runexamples.models.Example.RunResult.FAILED,
+      time=None,
+      deprecatedNr=2,
+      resultsFailed=1,
+      guiTestOpenmbvOK=runexamples.models.Example.GUITestResult.WARNING,
+      willFail=True,
+    )
+    runexamples.models.CompareResultFile.objects.create(
+      example=ex_failed, h5Filename="failed.h5"
+    )
+    ex_warning = make_example(
+      self.run,
+      exampleName="xml/warning",
+      runResult=runexamples.models.Example.RunResult.WARNING,
+      deprecatedNr=None,
+      guiTestOpenmbvOK=runexamples.models.Example.GUITestResult.FAILED,
+    )
+    ex_none = make_example(
+      self.run,
+      exampleName="xml/noresult",
+      runResult=None,
+      deprecatedNr=None,
+      time=None,
+    )
+    make_valgrind(
+      ex_passed,
+      programType="example_prog_errors",
+      errorsErrors=2,
+      errorsWarnings=1,
+    )
+    make_valgrind(
+      ex_passed,
+      programType="example_prog_ok",
+      errorsErrors=0,
+      errorsWarnings=0,
+    )
+    make_valgrind(
+      ex_passed,
+      programType="guitest_prog",
+      errorsErrors=1,
+      errorsWarnings=0,
+    )
+    make_xml_output(ex_passed, filename="valid.xml", resultOK=True)
+    make_xml_output(ex_failed, filename="bad.xml", resultOK=False)
+    return static, ex_passed, ex_failed, ex_warning, ex_none
+
+  def post(self, client=None, payload=None):
+    return (client or self.client).post(
+      self.url,
+      data=json.dumps(payload or self.payload()),
+      content_type="application/json",
+    )
+
+  def test_all_columns_and_sort_keys_with_local_user(self):
+    static, *_ = self.populate()
+    client, _ = make_client()
+    for order_idx in range(len(self.columns)):
+      response = self.post(
+        client=client,
+        payload=self.payload(order=[{"column": order_idx, "dir": "asc"}]),
+      )
+      self.assertEqual(response.status_code, 200)
+      body = response.json()
+      self.assertEqual(body["recordsTotal"], 4)
+      self.assertEqual(len(body["data"]), 4)
+      rows = {row["example"]: row for row in body["data"]}
+      passed = next(row for name, row in rows.items() if "with-static" in name)
+      failed = next(row for name, row in rows.items() if "failed" in name)
+      self.assertIn("passed", passed["run"])
+      self.assertIn("failed", failed["run"])
+      self.assertIn("prog_errors", passed["run"])
+      self.assertIn("badge-danger", passed["run"])
+      self.assertIn("badge-warning", passed["run"])
+      self.assertIn("&nbsp;OK", passed["run"])
+      self.assertIn("passed", passed["ref"])
+      self.assertIn("failed", failed["ref"])
+      self.assertIn("no reference", next(
+        row for name, row in rows.items() if "with-static" not in name and "failed" not in name
+      )["ref"])
+      self.assertIn("changeRefUpdate", failed["ref"])
+      self.assertIn("float-right", failed["ref"])
+      self.assertIn("visible", passed["webApp"])
+      self.assertIn("openmbv", passed["webApp"])
+      self.assertIn("h5plotserie", passed["webApp"])
+      self.assertIn("mbsimgui", passed["webApp"])
+      self.assertIn("badge-secondary", next(
+        row for row in body["data"] if "2" in row["dep"] and "found" in row["dep"]
+      )["dep"])
+      self.assertIn("valid", next(
+        row for row in body["data"] if "valid" in row["xmlOut"]
+      )["xmlOut"])
+      self.assertIn("failed", next(
+        row for row in body["data"] if "failed" in row["xmlOut"]
+      )["xmlOut"])
+
+  def test_webapp_column_for_anonymous_user_and_empty_times(self):
+    self.populate()
+    response = self.post(payload=self.payload(order=[{"column": 6, "dir": "desc"}]))
+    self.assertEqual(response.status_code, 200)
+    rows = {row["example"]: row for row in response.json()["data"]}
+    passed = next(row for name, row in rows.items() if "with-static" in name)
+    self.assertIn("disabled=\"disabled\"", passed["webApp"])
+    self.assertIn("You need to be logged in", passed["webApp"])
+    self.assertNotIn("<a href", passed["webApp"])
+    self.assertEqual(next(
+      row for name, row in rows.items() if "noresult" in name
+    )["time"], "")
+
+  def test_columns_visibility_webapp_positive(self):
+    self.populate()
+    response = self.client.post(self.url + "?columnsVisible=1")
+    self.assertEqual(response.status_code, 200)
+    self.assertTrue(response.json()["columnsVisibility"]["webApp"])

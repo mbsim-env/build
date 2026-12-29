@@ -425,6 +425,7 @@ class Valgrind(base.views.Base):
   def setup(self, request, *args, **kwargs):
     super().setup(request, *args, **kwargs)
     self.valgrind=runexamples.models.Valgrind.objects.get(id=self.kwargs["id"])
+    self.example=self.valgrind.example
   def dispatch(self, request, *args, **kwargs):
     if request.method not in ("GET", "HEAD"):
       return self.http_method_not_allowed(request, *args, **kwargs)

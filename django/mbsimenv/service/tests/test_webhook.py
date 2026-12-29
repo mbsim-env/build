@@ -4,7 +4,7 @@ import json
 import os
 import unittest.mock as mock
 
-from django.test import Client, RequestFactory, TestCase
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 import service.models
@@ -91,6 +91,27 @@ class WebhookSignatureTests(TestCase):
 
   def test_empty_secret_fails_closed(self):
     self.assertFalse(self.verify(sign(self.body), secret=""))
+
+  def test_secret_lookup_exception_is_wrapped_when_debug_disabled(self):
+    request = self.factory.post(
+      WEBHOOK_URL,
+      data=self.body,
+      content_type="application/json",
+      HTTP_X_HUB_SIGNATURE_256=sign(self.body),
+    )
+    with mock.patch(
+      "service.views.mbsimenvSecrets.getSecrets",
+      side_effect=RuntimeError("secret backend failed"),
+    ):
+      with override_settings(DEBUG=False):
+        with self.assertRaisesRegex(
+          RuntimeError,
+          "Original exception avoided in webhook to ensure that no secret is printed",
+        ):
+          service.views.verifyGithubWebhookSignature(request)
+      with override_settings(DEBUG=True):
+        with self.assertRaisesRegex(RuntimeError, "secret backend failed"):
+          service.views.verifyGithubWebhookSignature(request)
 
 
 class WebhookEndpointTests(WebhookTestMixin, TestCase):
@@ -180,6 +201,27 @@ class WebhookEndpointTests(WebhookTestMixin, TestCase):
     self.assertEqual(kwargs["json"]["event_type"], "ci")
     self.assertEqual(kwargs["json"]["client_payload"]["ref_name"], "feature")
     self.assertEqual(kwargs["json"]["client_payload"]["sha"], "1234567890")
+
+  def test_push_master_branch_matching_master_ci_combination(self):
+    service.models.CIBranches.objects.create(
+      fmatvecBranch="master",
+      hdf5serieBranch="master",
+      openmbvBranch="master",
+      mbsimBranch="master",
+    )
+    body = push_payload(repo="fmatvec", branch="master", commit="m1")
+    upstream = mock.Mock(status_code=204, content=b"")
+    with mock.patch("service.views.requests.post", return_value=upstream):
+      response = self.post_webhook(body)
+    self.assertEqual(response.status_code, 200)
+    self.assertEqual(len(response.json()["addedBranchCombinations"]), 1)
+    queue = service.models.CIQueue.objects.get(
+      fmatvecBranch="master",
+      hdf5serieBranch="master",
+      openmbvBranch="master",
+      mbsimBranch="master",
+    )
+    self.assertIsNotNone(queue.recTime)
 
   def test_push_unmatched_branch_falls_back_to_master_combination(self):
     body = push_payload(repo="mbsim", branch="new-branch", commit="c1")
