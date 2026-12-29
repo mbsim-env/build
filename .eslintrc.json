@@ -1,0 +1,39 @@
+{
+  "root": true,
+  "parserOptions": {
+    "ecmaVersion": 2019,
+    "sourceType": "script"
+  },
+  "env": {
+    "browser": true,
+    "es6": true
+  },
+  "globals": {
+    "$": "readonly",
+    "jQuery": "readonly",
+    "moment": "readonly",
+    "Highcharts": "readonly",
+    "editBranchesTableObj": "readonly"
+  },
+  "extends": "eslint:recommended",
+  "rules": {
+    "no-unused-vars": "off",
+    "no-redeclare": ["error", { "builtinGlobals": false }]
+  },
+  "overrides": [
+    {
+      "files": [
+        "django/mbsimenv/builds/static/**/*.js",
+        "django/mbsimenv/runexamples/static/**/*.js",
+        "django/mbsimenv/service/static/**/*.js"
+      ],
+      "globals": {
+        "escapeHTML": "readonly",
+        "initDatatable": "readonly",
+        "ajaxPost": "readonly",
+        "ajaxGet": "readonly",
+        "Notification": "readonly"
+      }
+    }
+  ]
+}

@@ -2,10 +2,10 @@ function loadDifferencePlot(url) {
   ajaxGet(url, function(result) {
     // done
 
-    if(result.hasOwnProperty("reference")) {
+    if(Object.prototype.hasOwnProperty.call(result, "reference")) {
       // get min/max
-      xMin=1e99;
-      xMax=-1e99;
+      var xMin=1e99;
+      var xMax=-1e99;
       if(result.current) {
         xMin=Math.min(xMin, result.current[0][0]);
         xMax=Math.max(xMax, result.current[result.current.length-1][0]);
@@ -16,7 +16,7 @@ function loadDifferencePlot(url) {
       }
       
       // prepare signals
-      signalSeries=[];
+      var signalSeries=[];
       if(result.reference) {
         signalSeries.push({
           name: 'Reference',

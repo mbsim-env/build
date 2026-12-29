@@ -9,11 +9,11 @@ function saveScrollState() {
 $(document).ready(function() {
   // restore table state
   state = JSON.parse(sessionStorage.getItem(stateStorageID));
+  var tr = $("#dirfiletable tr:first-child");
+  var lineNr = 0;
   if(!state) {
     // not table state exists -> use state from html
     state={tableState: [], scrollState: 0};
-    var tr = $("#dirfiletable tr:first-child");
-    var lineNr = 0;
     while(tr.length) {
       state.tableState.push({
         collapsed: !tr.children("td").children("span._triangleright").hasClass("_displaynone"),
@@ -25,8 +25,6 @@ $(document).ready(function() {
   }
   else {
     // use state from storage and adapt html
-    var tr = $("#dirfiletable tr:first-child");
-    var lineNr = 0;
     while(tr.length) {
       tr.attr("data-hiddencount", state.tableState[lineNr].hiddencount);
       if(state.tableState[lineNr].hiddencount>0)
@@ -63,14 +61,15 @@ $(document).ready(function() {
     tr = tr.next();
     lineNr = lineNr + 1;
     while(parseInt(tr.attr("data-indent")) >= indent+1) {
+      var newValue;
       if(!collapsed) {
-        var newValue = parseInt(tr.attr("data-hiddencount")) + 1;
+        newValue = parseInt(tr.attr("data-hiddencount")) + 1;
         tr.attr("data-hiddencount", newValue);
         tr.addClass("_displaynone");
         state.tableState[lineNr].hiddencount = newValue;
       }
       else {
-        var newValue = parseInt(tr.attr("data-hiddencount")) - 1;
+        newValue = parseInt(tr.attr("data-hiddencount")) - 1;
         tr.attr("data-hiddencount", newValue);
         if(newValue == 0)
           tr.removeClass("_displaynone");

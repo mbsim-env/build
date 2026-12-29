@@ -9,7 +9,7 @@ function escapeHTML(text) {
 
 $(document).ready(function() {
   // show a cookie warning for this site
-  if($(location).attr('href').startsWith("https://"+window.location.hostname)>=0) {
+  if($(location).attr('href').startsWith("https://"+window.location.hostname)) {
     if(!localStorage.getItem('cookieWarning')) {
       $("body").prepend(
        `<div class="alert alert-info fixed-bottom" id="COOKIEWARNING" style="margin: 1em" role="alert">
@@ -166,4 +166,4 @@ class Notification {
     ).children().first();
     finishedEle.toast("show");
   }
-};
+}
