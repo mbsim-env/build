@@ -1,7 +1,6 @@
 {% extends "base/base.html" %}
 
 {% load static %}
-{% load octicons %}
 
 {% block title %}Build Results of MBSim-Env: {{run.buildType}}{% endblock %}
 
@@ -24,7 +23,7 @@
   <dt class="col-2">Build type</dt>
   <dd class="col-10">
     <div class="dropdown">
-      <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">{{runBuildTypeIcon}} {{run.buildType}} {% octicon "triangle-down" %}</button>
+      <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">{{runBuildTypeIcon}} {{run.buildType}} <i class="fa-solid fa-caret-down"></i></button>
       <div class="dropdown-menu" style="padding:1.5em;">
         {% if allBuildTypesPerSHA %}
           <table class="table table-hover table-bordered table-sm">
@@ -66,7 +65,7 @@
   <dt class="col-2">Called command</dt>
   <dd class="col-10">
     <div class="dropdown">
-      <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">show {% octicon "triangle-down" %}</button>
+      <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">show <i class="fa-solid fa-caret-down"></i></button>
       <code class="dropdown-menu" style="padding:1.5em;">
         {{run.command}}
       </code>
@@ -85,13 +84,13 @@
   <dt class="col-2">Navigate</dt>
   <dd class="col-10">
     <a class="btn btn-info btn-xs" href="?previous=1">
-      {% octicon "chevron-left" %} previous
+      <i class="fa-solid fa-chevron-left"></i> previous
     </a>
     <a class="btn btn-info btn-xs" href="?next=1">
-      {% octicon "chevron-right" %} next
+      <i class="fa-solid fa-chevron-right"></i> next
     </a>
     <a class="btn btn-info btn-xs" href="?current=1">
-      {% octicon "chevron-right" %}{% octicon "chevron-right" %} current
+      <i class="fa-solid fa-chevron-right"></i><i class="fa-solid fa-chevron-right"></i> current
     </a>
   </dd>
 </dl>
@@ -101,30 +100,30 @@
 <table style="width:auto;" class="table table-striped table-hover table-bordered table-sm">
   <thead>
     <tr>
-      <th>{% octicon "repo" %}&nbsp;Repository</th>
+      <th><i class="fa-solid fa-book"></i>&nbsp;Repository</th>
       <th>
         <div class="dropdown">
           <button class="btn btn-xs btn-secondary" type="button" data-toggle="dropdown">
-            {% octicon "git-branch" %}&nbsp;<b>Branch</b> {% octicon "triangle-down" %}
+            <i class="fa-solid fa-code-branch"></i>&nbsp;<b>Branch</b> <i class="fa-solid fa-caret-down"></i>
           </button>
           <div class="dropdown-menu" style="padding:1.5em;">
             <p><b>Switch to CURRENT build of branches:</b></p>
             <table class="table table-hover table-bordered table-sm">
               <thead>
                 <tr>
-                  <th><span class="badge badge-success">{% octicon "repo" %}&nbsp;fmatvec</span></th>
-                  <th><span class="badge badge-success">{% octicon "repo" %}&nbsp;hdf5serie</span></th>
-                  <th><span class="badge badge-success">{% octicon "repo" %}&nbsp;openmbv</span></th>
-                  <th><span class="badge badge-success">{% octicon "repo" %}&nbsp;mbsim</span></th>
+                  <th><span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;fmatvec</span></th>
+                  <th><span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;hdf5serie</span></th>
+                  <th><span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;openmbv</span></th>
+                  <th><span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;mbsim</span></th>
                 </tr>
               </thead>
               <tbody>
                 {% for branch in allBranches %}
                   <tr>
-                    <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" run.buildType branch.fmatvecBranch branch.hdf5serieBranch branch.openmbvBranch branch.mbsimBranch %}"><span class="badge badge-primary">{% octicon "git-branch" %}&nbsp;{{branch.fmatvecBranch}}</span></a></td>
-                    <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" run.buildType branch.fmatvecBranch branch.hdf5serieBranch branch.openmbvBranch branch.mbsimBranch %}"><span class="badge badge-primary">{% octicon "git-branch" %}&nbsp;{{branch.hdf5serieBranch}}</span></a></td>
-                    <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" run.buildType branch.fmatvecBranch branch.hdf5serieBranch branch.openmbvBranch branch.mbsimBranch %}"><span class="badge badge-primary">{% octicon "git-branch" %}&nbsp;{{branch.openmbvBranch}}</span></a></td>
-                    <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" run.buildType branch.fmatvecBranch branch.hdf5serieBranch branch.openmbvBranch branch.mbsimBranch %}"><span class="badge badge-primary">{% octicon "git-branch" %}&nbsp;{{branch.mbsimBranch}}</span></a></td>
+                    <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" run.buildType branch.fmatvecBranch branch.hdf5serieBranch branch.openmbvBranch branch.mbsimBranch %}"><span class="badge badge-primary"><i class="fa-solid fa-code-branch"></i>&nbsp;{{branch.fmatvecBranch}}</span></a></td>
+                    <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" run.buildType branch.fmatvecBranch branch.hdf5serieBranch branch.openmbvBranch branch.mbsimBranch %}"><span class="badge badge-primary"><i class="fa-solid fa-code-branch"></i>&nbsp;{{branch.hdf5serieBranch}}</span></a></td>
+                    <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" run.buildType branch.fmatvecBranch branch.hdf5serieBranch branch.openmbvBranch branch.mbsimBranch %}"><span class="badge badge-primary"><i class="fa-solid fa-code-branch"></i>&nbsp;{{branch.openmbvBranch}}</span></a></td>
+                    <td><a style="display: block;" href="{% url "builds:current_buildtype_branch" run.buildType branch.fmatvecBranch branch.hdf5serieBranch branch.openmbvBranch branch.mbsimBranch %}"><span class="badge badge-primary"><i class="fa-solid fa-code-branch"></i>&nbsp;{{branch.mbsimBranch}}</span></a></td>
                   </tr>
                 {% endfor %}
               </tbody>
@@ -133,30 +132,30 @@
         </div>
       </th>
       {% if run.fmatvecUpdateOK is not None or run.hdf5serieUpdateOK is not None or run.openmbvUpdateOK is not None or run.mbsimUpdateOK is not None %}
-        <th>{% octicon "sync" %}&nbsp;Update</th>
+        <th><i class="fa-solid fa-arrows-rotate"></i>&nbsp;Update</th>
       {% endif %}
-      <th>{% octicon "git-commit" %}&nbsp;Commit</th>
-      <th>{% octicon "person" %}&nbsp;Author</th>
-      <th>{% octicon "clock" %}&nbsp;Date</th>
-      <th>{% octicon "note" %}&nbsp;Subject</th>
+      <th><i class="fa-solid fa-code-commit"></i>&nbsp;Commit</th>
+      <th><i class="fa-solid fa-user"></i>&nbsp;Author</th>
+      <th><i class="fa-solid fa-clock"></i>&nbsp;Date</th>
+      <th><i class="fa-solid fa-rectangle-list"></i>&nbsp;Subject</th>
     </tr>
   </thead>
   <tbody>
     {% for repo in repos %}
       <tr>
         <td>
-          <a href="{{ repo.repoURL }}"><span class="badge badge-success">{% octicon "repo" %}&nbsp;{{ repo.repoName }}</span></a>
+          <a href="{{ repo.repoURL }}"><span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;{{ repo.repoName }}</span></a>
         </td>
         <td>
           <a href="{{ repo.branchURLEvaluated }}">
-            <span class="badge badge-primary">{% octicon "git-branch" %}&nbsp;{{ repo.branch }}</span>
+            <span class="badge badge-primary"><i class="fa-solid fa-code-branch"></i>&nbsp;{{ repo.branch }}</span>
           </a>
         </td>
         {% if run.fmatvecUpdateOK is not None or run.hdf5serieUpdateOK is not None or run.openmbvUpdateOK is not None or run.mbsimUpdateOK is not None %}
           <td class="table-{{ repo.updateOK|yesno:"success,danger," }}">
             {% if repo.updateOK is not None %}
               <span class="text-{{ repo.updateOK|yesno:"success,danger" }}">
-                {% if repo.updateOK %}{% octicon "check" %}{% else %}{% octicon "stop" %}{% endif %}
+                {% if repo.updateOK %}<i class="fa-solid fa-check"></i>{% else %}<i class="fa-solid fa-circle-exclamation"></i>{% endif %}
               </span>&nbsp;
               <a href="{% url "base:textFieldFromDB" "builds" "Repos" repo.id "updateOutput" %}">{{ repo.updateOK|yesno:"passed,failed" }}</a>
             {% endif %}
@@ -182,18 +181,18 @@
 </table>
 
 <h2>Build Status</h2>
-<p>{% octicon "info" %}&nbsp;Failures in the following table should be fixed from top to bottom since a error in one tool may cause errors on dependent tools.<br/>
-{% octicon "info" %}&nbsp;A tool name in gray color is a tool which may fail and is therefore not reported as an error in the Atom feed.</p>
+<p><i class="fa-solid fa-circle-info"></i>&nbsp;Failures in the following table should be fixed from top to bottom since a error in one tool may cause errors on dependent tools.<br/>
+<i class="fa-solid fa-circle-info"></i>&nbsp;A tool name in gray color is a tool which may fail and is therefore not reported as an error in the Atom feed.</p>
 
 <table id="toolTable" class="table table-striped table-hover table-bordered table-sm w-100">
   <thead>
     <tr>
-      <th>{% octicon "file-directory" %}&nbsp;Tool</th>
-      <th>{% octicon "tools" %}&nbsp;Configure</th>
-      <th>{% octicon "sync" %}&nbsp;Make</th>
-      <th>{% octicon "checklist" %}&nbsp;Make Check</th>
-      <th>{% octicon "question" %}&nbsp;Doxygen Doc</th>
-      <th>{% octicon "question" %}&nbsp;XML Doc</th>
+      <th><i class="fa-solid fa-folder"></i>&nbsp;Tool</th>
+      <th><i class="fa-solid fa-screwdriver-wrench"></i>&nbsp;Configure</th>
+      <th><i class="fa-solid fa-arrows-rotate"></i>&nbsp;Make</th>
+      <th><i class="fa-solid fa-list-check"></i>&nbsp;Make Check</th>
+      <th><i class="fa-solid fa-circle-question"></i>&nbsp;Doxygen Doc</th>
+      <th><i class="fa-solid fa-circle-question"></i>&nbsp;XML Doc</th>
     </tr>
   </thead>
   <tbody>
@@ -204,7 +203,7 @@
   <h2>Distribution</h2>
   <div class="alert alert-{{ run.distributionOK|yesno:"success,danger" }}" role="alert">
     <span class="text-{{ run.distributionOK|yesno:"success,danger" }}">
-      {% if run.distributionOK %}{% octicon "check" %}{% else %}{% octicon "stop" %}{% endif %}
+      {% if run.distributionOK %}<i class="fa-solid fa-check"></i>{% else %}<i class="fa-solid fa-circle-exclamation"></i>{% endif %}
     </span>
     {{ run.distributionOK|yesno:"Successfully,Failed to" }} create a binary distribution:<br/>
     <a href="{% url 'base:textFieldFromDB' 'builds' 'Run' run.id 'distributionOutput' %}">log-file</a>;
@@ -213,8 +212,8 @@
     {% if run.distributionFile is not None and releaseDistributionPossible %}
       <div class="card border-light">
         <div class="card-header bg-light">
-          {% octicon "cloud-upload" %}{% octicon "tag" %}&nbsp;<a href="#releaseDistribution" data-toggle="collapse">
-            Release this distribution</a>&nbsp;{% octicon "triangle-down" %}
+          <i class="fa-solid fa-cloud-arrow-up"></i><i class="fa-solid fa-tag"></i>&nbsp;<a href="#releaseDistribution" data-toggle="collapse">
+            Release this distribution</a>&nbsp;<i class="fa-solid fa-caret-down"></i>
         </div>
         <div class="card-body collapse" id="releaseDistribution">
           <p>Releasing this distribution will</p>
@@ -238,7 +237,7 @@
             </div>
             <div class="form-check">
               <input type="checkbox" class="form-check-input RELEASECHECK" id="releaseCheck4"/>
-              <label class="form-check-label" for="releaseCheck4">first to create a commit in <span class="badge badge-success">{% octicon "repo" %}&nbsp;mbsim</span> <code>mbsimgui/RELEASENOTES.md</code> which changes "Release NEXT" to the release version number below and WAIT for the NEXT nightly build before continueing.</label>
+              <label class="form-check-label" for="releaseCheck4">first to create a commit in <span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;mbsim</span> <code>mbsimgui/RELEASENOTES.md</code> which changes "Release NEXT" to the release version number below and WAIT for the NEXT nightly build before continueing.</label>
             </div>
             <div class="form-check">
               <input type="checkbox" class="form-check-input RELEASECHECK" id="releaseCheck5"/>
@@ -249,9 +248,9 @@
               <input class="form-control" id="releaseVersion" placeholder="x.y">
             </div>
             <button type="button" class="btn btn-primary" id="releaseButton">
-              {% octicon "cloud-upload" %}&nbsp;Release as
+              <i class="fa-solid fa-cloud-arrow-up"></i>&nbsp;Release as
               <b>mbsim-env-release-<span class="RELSTR">x.y</span>-{{releaseFileSuffix}}</b>
-              and {% octicon "tag" %}&nbsp;tag as
+              and <i class="fa-solid fa-tag"></i>&nbsp;tag as
               <b>release/<span class="RELSTR">x.y</span>-{{releaseTagSuffix}}</b>
             </button>
             <p><small>
@@ -268,7 +267,7 @@
   <h2 id="EXAMPLES">Examples</h2>
   <div class="alert alert-{{ examplesAllOK|yesno:"success,danger" }}" role="alert">
     <span class="text-{{ examplesAllOK|yesno:"success,danger" }}">
-      {% if examplesAllOK %}{% octicon "check" %}{% else %}{% octicon "stop" %}{% endif %}
+      {% if examplesAllOK %}<i class="fa-solid fa-check"></i>{% else %}<i class="fa-solid fa-circle-exclamation"></i>{% endif %}
     </span>
     {% if examplesAllOK %}
       All related example runs have passed
@@ -279,7 +278,7 @@
       {% for ex in examples %}
         <li class="list-group-item">
           <span class="text-{{ ex.ok|yesno:"success,danger" }}">
-            {% if ex.ok %}{% octicon "check" %}{% else %}{% octicon "stop" %}{% endif %}
+            {% if ex.ok %}<i class="fa-solid fa-check"></i>{% else %}<i class="fa-solid fa-circle-exclamation"></i>{% endif %}
           </span>
           <a href="{% url "runexamples:run" ex.id %}">Example run with build type '{{ ex.buildType }}'</a>
         </li>

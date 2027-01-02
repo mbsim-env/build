@@ -1,12 +1,18 @@
 import os
 import subprocess
-import octicons.templatetags.octicons
+import urllib.request
 
 DIR="/tmp/generatepng"
 os.mkdir(DIR)
 DIR+="/"
 
-for OCTICON in ['gear', 'beaker']:
-  with open(DIR+OCTICON+".svg", "w") as f:
-    f.write(octicons.templatetags.octicons.octicon(OCTICON))
-  subprocess.check_call(["rsvg-convert", "-f", "png", "-w", "50", "-h", "50", DIR+OCTICON+".svg", "-o", DIR+OCTICON+".png"])
+ICONS={
+  'gear': 'gear',
+  'beaker': 'flask',
+}
+FA_URL="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/svgs/solid/"
+
+for ICON, FA_ICON in ICONS.items():
+  svgFile=DIR+ICON+".svg"
+  urllib.request.urlretrieve(FA_URL+FA_ICON+".svg", svgFile)
+  subprocess.check_call(["rsvg-convert", "-f", "png", "-w", "50", "-h", "50", svgFile, "-o", DIR+ICON+".png"])

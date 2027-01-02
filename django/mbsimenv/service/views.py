@@ -19,7 +19,6 @@ import os
 import re
 import types
 import datetime
-from octicons.templatetags.octicons import octicon
 
 # the user profile page
 class Home(base.views.Base):
@@ -144,16 +143,16 @@ class DataTableEditBranches(base.views.DataTable):
     tooltip="service/%s: id=%d"%(self.model, ds.id)
     url=django.urls.reverse('service:db_deletebranchcombi', args=[self.model, ds.id])
     button=django.utils.html.format_html(
-      '<button class="btn btn-secondary btn-xs" onclick="deleteBranchCombination($(this), \'{}\');" type="button">{}</button>',
-      django.utils.html.escapejs(url), octicon("diff-removed"))
+      '<button class="btn btn-secondary btn-xs" onclick="deleteBranchCombination($(this), \'{}\');" type="button"><i class="fa-solid fa-square-minus"></i></button>',
+      django.utils.html.escapejs(url))
     return base.helper.tooltip(button, tooltip)
 
   def _colData_Branch(self, ds, repo):
     branch=getattr(ds, repo+"Branch")
     url="https://github.com/mbsim-env/"+repo+"/tree/"+urllib.parse.quote(str(branch), safe="/")
     return django.utils.html.format_html(
-      '<a href="{}"><span class="badge badge-primary">{}&nbsp;{}</span></a>',
-      url, octicon("git-branch"), branch)
+      '<a href="{}"><span class="badge badge-primary"><i class="fa-solid fa-code-branch"></i>&nbsp;{}</span></a>',
+      url, branch)
 
   def colData_fmatvecBranch(self, ds):
     return self._colData_Branch(ds, "fmatvec")
@@ -344,9 +343,9 @@ class Feed(django.contrib.syndication.views.Feed):
     return run.endTime
   def item_enclosures(self, run):
     isBuild=type(run) is builds.models.Run
-    OCTICON="gear" if isBuild else "beaker"
+    ICON="gear" if isBuild else "beaker"
     return [django.utils.feedgenerator.Enclosure(
-      "https://"+os.environ['MBSIMENVSERVERNAME']+django.conf.settings.STATIC_URL+"octiconpng/"+OCTICON+".png",
+      "https://"+os.environ['MBSIMENVSERVERNAME']+django.conf.settings.STATIC_URL+"iconpng/"+ICON+".png",
       "0", "image/png")]
   def item_author_name(self, run):
     return "MBSim-Env"
@@ -644,10 +643,10 @@ class DataTableLatestBranchCombiBuilds(base.views.DataTable):
     timeTooltip=base.helper.tooltip(
       django.utils.html.format_html("{}&nbsp;ago", humanize.naturaldelta(django.utils.timezone.now()-ds.startTime)),
       ds.startTime.isoformat()+"\nbuilds/Run: id="+str(ds.id))
-    return django.utils.html.format_html('{}&nbsp;{}<br/>{}&nbsp;{}<br/>{}&nbsp;{}',
-      octicon("clock"), timeTooltip,
+    return django.utils.html.format_html('<i class="fa-solid fa-clock"></i>&nbsp;{}<br/>{}&nbsp;{}<br/><i class="fa-solid fa-terminal"></i>&nbsp;{}',
+      timeTooltip,
       base.helper.buildTypeIcon(ds.buildType), ds.buildType,
-      octicon("terminal"), base.helper.getExecutorHTML(ds.executor))
+      base.helper.getExecutorHTML(ds.executor))
   def colSortKey_timedate_buildType_executor(self, ds):
     return ds.startTime.isoformat()
 
@@ -659,27 +658,27 @@ class DataTableLatestBranchCombiBuilds(base.views.DataTable):
     commitURL="https://github.com/mbsim-env/%s/commit/%s" % (repo, urllib.parse.quote(str(commitID), safe=""))
     updateDate=getattr(ds, repo+"UpdateDate")
     dateHTML=base.helper.tooltip(
-      django.utils.html.format_html("{}&nbsp;{} ago", octicon("clock"),
+      django.utils.html.format_html("<i class=\"fa-solid fa-clock\"></i>&nbsp;{} ago",
         humanize.naturaldelta(django.utils.timezone.now()-updateDate)),
       updateDate.isoformat()) if updateDate is not None else ""
     return django.utils.html.format_html('''<nobr>
                 <a href="{}">
-                  <span class="badge badge-primary">{}&nbsp;{}</span>
+                  <span class="badge badge-primary"><i class="fa-solid fa-code-branch"></i>&nbsp;{}</span>
                 </a>
                 <a href="{}">
-                  {}&nbsp;{}…
+                  <i class="fa-solid fa-code-commit"></i>&nbsp;{}…
                 </a>
               </nobr><br/>
               <nobr>
-                {}&nbsp;<i>{}</i>
+                <i class="fa-solid fa-user"></i>&nbsp;<i>{}</i>
               </nobr><br/>
               <nobr>
                 {}
               </nobr><br/>
               {}''',
-      branchURL, octicon("git-branch"), branch,
-      commitURL, octicon("git-commit"), str(commitID)[0:7],
-      octicon("person"), getattr(ds, repo+"UpdateAuthor"),
+      branchURL, branch,
+      commitURL, str(commitID)[0:7],
+      getattr(ds, repo+"UpdateAuthor"),
       dateHTML, getattr(ds, repo+"UpdateMsg"))
   def colData_fmatvecBranch(self, ds):
     return self._colData_Branch(ds, "fmatvec")
@@ -709,7 +708,7 @@ class DataTableLatestBranchCombiBuilds(base.views.DataTable):
          URL=django.urls.reverse("builds:run", args=[ds.id]),
          COLOR=("success" if ds.nrFailed()==0 else "danger") if buildFinished else "secondary",
          NRFAILED=ds.nrFailed() if buildFinished else "...", NRALL=ds.nrAll() if buildFinished else "...")
-    data='<nobr>'+octicon("gear")+' '+data+'</nobr><br/>'
+    data='<nobr><i class="fa-solid fa-gear"></i> '+data+'</nobr><br/>'
     nrAll=0
     nrFailed=0
     count=0
@@ -729,7 +728,7 @@ class DataTableLatestBranchCombiBuilds(base.views.DataTable):
             django.urls.reverse("builds:run", args=[ds.id])+"#EXAMPLES",
         COLOR=("success" if nrFailed==0 else "danger") if examplesFinished else "secondary",
         NRFAILED=nrFailed if examplesFinished else "...", NRALL=nrAll if examplesFinished else "...")
-      data+='<nobr>'+octicon("beaker")+' '+d+'</nobr>'
+      data+='<nobr><i class="fa-solid fa-flask"></i> '+d+'</nobr>'
     return data
   def colClass_buildStatus_exampleStatus(self, ds):
     buildFinished=ds.endTime is not None

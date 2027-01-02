@@ -16,7 +16,6 @@ import os
 import datetime
 import mbsimenvSecrets
 import tempfile
-from octicons.templatetags.octicons import octicon
 from django.db.models import Q
 
 # maps the current url to the proper run id url (without forwarding to keep the URL in the browser)
@@ -177,9 +176,9 @@ class DataTableTool(base.views.DataTable):
       return ""
     url=django.urls.reverse('base:textFieldFromDB', args=["builds", "Tool", ds.id, "configureOutput"])
     if ds.configureOK:
-      return '<span class="text-success">'+octicon("check")+'</span>&nbsp;<a href="%s">passed</a>'%(url)
+      return '<span class="text-success"><i class="fa-solid fa-check"></i></span>&nbsp;<a href="%s">passed</a>'%(url)
     else:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;<a href="%s">failed</a>'%(url)
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;<a href="%s">failed</a>'%(url)
   def colSortKey_configure(self, ds):
     return int(ds.configureOK) if ds.configureOK is not None else 2
   def colClass_configure(self, ds):
@@ -192,9 +191,9 @@ class DataTableTool(base.views.DataTable):
       return ""
     url=django.urls.reverse('base:textFieldFromDB', args=["builds", "Tool", ds.id, "makeOutput"])
     if ds.makeOK:
-      return '<span class="text-success">'+octicon("check")+'</span>&nbsp;<a href="%s">passed</a>'%(url)
+      return '<span class="text-success"><i class="fa-solid fa-check"></i></span>&nbsp;<a href="%s">passed</a>'%(url)
     else:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;<a href="%s">failed</a>'%(url)
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;<a href="%s">failed</a>'%(url)
   def colSortKey_make(self, ds):
     return int(ds.makeOK) if ds.makeOK is not None else 2
   def colClass_make(self, ds):
@@ -207,9 +206,9 @@ class DataTableTool(base.views.DataTable):
       return ""
     url=django.urls.reverse('base:textFieldFromDB', args=["builds", "Tool", ds.id, "makeCheckOutput"])
     if ds.makeCheckOK:
-      return '<span class="text-success">'+octicon("check")+'</span>&nbsp;<a href="%s">passed</a>'%(url)
+      return '<span class="text-success"><i class="fa-solid fa-check"></i></span>&nbsp;<a href="%s">passed</a>'%(url)
     else:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;<a href="%s">failed</a>'%(url)
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;<a href="%s">failed</a>'%(url)
   def colSortKey_makeCheck(self, ds):
     return int(ds.makeCheckOK) if ds.makeCheckOK is not None else 2
   def colClass_makeCheck(self, ds):
@@ -222,9 +221,9 @@ class DataTableTool(base.views.DataTable):
       return ""
     url=django.urls.reverse('base:textFieldFromDB', args=["builds", "Tool", ds.id, "docOutput"])
     if ds.docOK:
-      return '<span class="text-success">'+octicon("check")+'</span>&nbsp;<a href="%s">passed</a>'%(url)
+      return '<span class="text-success"><i class="fa-solid fa-check"></i></span>&nbsp;<a href="%s">passed</a>'%(url)
     else:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;<a href="%s">failed</a>'%(url)
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;<a href="%s">failed</a>'%(url)
   def colSortKey_doc(self, ds):
     return int(ds.docOK) if ds.docOK is not None else 2
   def colClass_doc(self, ds):
@@ -237,9 +236,9 @@ class DataTableTool(base.views.DataTable):
       return ""
     url=django.urls.reverse('base:textFieldFromDB', args=["builds", "Tool", ds.id, "xmldocOutput"])
     if ds.xmldocOK:
-      return '<span class="text-success">'+octicon("check")+'</span>&nbsp;<a href="%s">passed</a>'%(url)
+      return '<span class="text-success"><i class="fa-solid fa-check"></i></span>&nbsp;<a href="%s">passed</a>'%(url)
     else:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;<a href="%s">failed</a>'%(url)
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;<a href="%s">failed</a>'%(url)
   def colSortKey_xmldoc(self, ds):
     return int(ds.xmldocOK) if ds.xmldocOK is not None else 2
   def colClass_xmldoc(self, ds):

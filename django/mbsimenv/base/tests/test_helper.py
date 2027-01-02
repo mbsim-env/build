@@ -90,4 +90,4 @@ class UtilityTests(SimpleTestCase):
     self.assertIn("fa-linux", base.helper.buildTypeIcon("linux64-dailydebug"))
     self.assertIn("fa-windows", base.helper.buildTypeIcon("msys2win64-dailyrelease"))
     self.assertIn("fa-building", base.helper.buildTypeIcon("linux64-dailyrelease"))
-    self.assertIn("octicon-bug", base.helper.buildTypeIcon("linux64-ci"))
+    self.assertIn("fa-bug", base.helper.buildTypeIcon("linux64-ci"))

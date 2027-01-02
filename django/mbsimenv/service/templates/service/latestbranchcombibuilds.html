@@ -1,7 +1,6 @@
 {% extends "base/base.html" %}
 
 {% load static %}
-{% load octicons %}
 
 {% block title %}Latest {{modelHuman|title}} Builds{% endblock %}
 
@@ -26,15 +25,15 @@
 <table id="latestBranchCombiBuilds" class="table table-striped table-hover table-bordered table-sm w-100">
   <thead>
     <tr>
-      <th><span class="text-nowrap">{% octicon "clock" %} Started</span>
+      <th><span class="text-nowrap"><i class="fa-solid fa-clock"></i> Started</span>
           <span class="text-nowrap"><i class="fa-brands fa-linux"></i><i class="fa-brands fa-windows"></i> Build Type</span><br/>
-          <span class="text-nowrap">{% octicon "terminal" %} Executor</span></th>
-      <th><a href="https://github.com/mbsim-env/fmatvec"><span class="badge badge-success">{% octicon "repo" %}&nbsp;fmatvec</span></a></th>
-      <th><a href="https://github.com/mbsim-env/hdf5serie"><span class="badge badge-success">{% octicon "repo" %}&nbsp;hdf5serie</span></a></th>
-      <th><a href="https://github.com/mbsim-env/openmbv"><span class="badge badge-success">{% octicon "repo" %}&nbsp;openmbv</span></a></th>
-      <th><a href="https://github.com/mbsim-env/mbsim"><span class="badge badge-success">{% octicon "repo" %}&nbsp;mbsim</span></a></th>
-      <th><span class="text-nowrap">{% octicon "gear" %} Build</span><br/>
-          <span class="text-nowrap">{% octicon "beaker" %} Ex.</span></th>
+          <span class="text-nowrap"><i class="fa-solid fa-terminal"></i> Executor</span></th>
+      <th><a href="https://github.com/mbsim-env/fmatvec"><span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;fmatvec</span></a></th>
+      <th><a href="https://github.com/mbsim-env/hdf5serie"><span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;hdf5serie</span></a></th>
+      <th><a href="https://github.com/mbsim-env/openmbv"><span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;openmbv</span></a></th>
+      <th><a href="https://github.com/mbsim-env/mbsim"><span class="badge badge-success"><i class="fa-solid fa-book"></i>&nbsp;mbsim</span></a></th>
+      <th><span class="text-nowrap"><i class="fa-solid fa-gear"></i> Build</span><br/>
+          <span class="text-nowrap"><i class="fa-solid fa-flask"></i> Ex.</span></th>
     </tr>
   </thead>
   <tbody>

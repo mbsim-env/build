@@ -10,7 +10,6 @@ RUN yum -y install http://li.nux.ro/download/nux/dextop/el7/x86_64/nux-dextop-re
   python3-pip \
   ffmpeg \
   && yum clean all
-RUN pip3 install django-octicons==1.0
 # install noVNC (the package from yum is to old)
 WORKDIR /tmp
 RUN git clone https://github.com/novnc/noVNC.git
@@ -48,7 +47,7 @@ RUN yum --setopt=skip_missing_names_on_install=False -y install epel-release cen
   python3-psutil \
   sudo \
   && yum clean all
-RUN python3 -m pip install --upgrade pip && pip3 install django==3.2 django-allauth==0.48 django-octicons==1.0 h5py==2.10.0 paramiko==2.9
+RUN python3 -m pip install --upgrade pip && pip3 install django==3.2 django-allauth==0.48 h5py==2.10.0 paramiko==2.9
 ENV PATH=/opt/rh/httpd24/root/usr/bin:/opt/rh/httpd24/root/usr/sbin:$PATH \
     LD_LIBRARY_PATH=/opt/rh/httpd24/root/usr/lib64
 
@@ -101,7 +100,7 @@ RUN mkdir /var/www/html/static
 COPY --from=temp /tmp/videos/*.png /context/mbsimenv/home/static/home/videos/
 RUN DJANGO_SETTINGS_MODULE=mbsimenv.settings_buildsystem python3 /context/mbsimenv/manage.py collectstatic --noinput
 # copy generated static files which do not need the django hash in the filename to the static www dir 
-COPY --from=temp /tmp/generatepng/*.png /var/www/html/static/octiconpng/
+COPY --from=temp /tmp/generatepng/*.png /var/www/html/static/iconpng/
 
 # set crontab for
 # the entrypoint.py script add (in front) some envvars at startup

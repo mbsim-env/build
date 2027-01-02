@@ -1,7 +1,6 @@
 {% extends "base/base.html" %}
 
 {% load static %}
-{% load octicons %}
 
 {% block title %}Compare Results: {{example.run.buildType}}{% endblock %}
 
@@ -23,26 +22,26 @@
   <dt class="col-2">Navigate</dt>
   <dd class="col-10">
     <a class="btn btn-info btn-xs" href="?previous=1">
-      {% octicon "chevron-left" %} previous
+      <i class="fa-solid fa-chevron-left"></i> previous
     </a>
     <a class="btn btn-info btn-xs" href="?next=1">
-      {% octicon "chevron-right" %} next
+      <i class="fa-solid fa-chevron-right"></i> next
     </a>
     <a class="btn btn-info btn-xs" href="?current=1">
-      {% octicon "chevron-right" %}{% octicon "chevron-right" %} current
+      <i class="fa-solid fa-chevron-right"></i><i class="fa-solid fa-chevron-right"></i> current
     </a>
     <a class="btn btn-info btn-xs" href="{% url "runexamples:run" example.run.id %}">
-      {% octicon "chevron-up" %} example
+      <i class="fa-solid fa-chevron-up"></i> example
     </a>
   </dd>
 </dl>
 <table id="compareresultTable" class="table table-striped table-hover table-bordered table-sm w-100">
   <thead>
     <tr>
-      <th>{% octicon "file-directory" %}&nbsp;H5 File</th>
-      <th>{% octicon "list-ordered" %}&nbsp;Dataset</th>
-      <th>{% octicon "list-unordered" %}&nbsp;Label</th>
-      <th>{% octicon "info" %}&nbsp;Result</th>
+      <th><i class="fa-solid fa-folder"></i>&nbsp;H5 File</th>
+      <th><i class="fa-solid fa-list-ol"></i>&nbsp;Dataset</th>
+      <th><i class="fa-solid fa-list-ul"></i>&nbsp;Label</th>
+      <th><i class="fa-solid fa-circle-info"></i>&nbsp;Result</th>
     </tr>
   </thead>
   <tbody>

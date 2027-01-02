@@ -1,6 +1,5 @@
 {% extends "base/base.html" %}
 {% load static %}
-{% load octicons %}
 
 {% block title %}MBSim Videos{% endblock %}
 
@@ -16,7 +15,7 @@
         <figcaption class="figure-caption text-center"><span class="h2">{{ video.col1.title }}
           <small><a href="{{ video.col1.href }}">
             {% if video.col1.ext %}
-              3rd party&nbsp;{% octicon "link-external" %}
+              3rd party&nbsp;<i class="fa-solid fa-arrow-up-right-from-square"></i>
             {% else %}
               source
             {% endif %}
@@ -31,7 +30,7 @@
           <figcaption class="figure-caption text-center"><span class="h2">{{ video.col2.title }}
             <small><a href="{{ video.col2.href }}">
               {% if video.col2.ext %}
-                3rd party&nbsp;{% octicon "link-external" %}
+                3rd party&nbsp;<i class="fa-solid fa-arrow-up-right-from-square"></i>
               {% else %}
                 source
               {% endif %}

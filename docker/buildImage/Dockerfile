@@ -60,7 +60,7 @@ RUN apt update -y && apt install -y \
   && rm -rf /var/lib/apt/lists/*
 
 # install using pip
-RUN pip3 install --break-system-packages django-octicons==1.0.2 fmpy==0.3.22
+RUN pip3 install --break-system-packages fmpy==0.3.22
 
 RUN mkdir /3rdparty
 

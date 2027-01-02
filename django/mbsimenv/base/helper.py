@@ -15,7 +15,6 @@ import socket
 import sys
 import enum
 import importlib.util
-import octicons.templatetags.octicons
 import hashlib
 import allauth
 import colorsys
@@ -403,7 +402,7 @@ def buildTypeIcon(buildType):
   if "release" in buildType:
     ret+='<i class="fa-solid fa-building"></i>'
   if "debug" in buildType or "-ci" in buildType:
-    ret+=octicons.templatetags.octicons.octicon("bug")
+    ret+='<i class="fa-solid fa-bug"></i>'
   if "docker" in buildType:
     ret+='<i class="fa-brands fa-docker"></i>'
   return django.utils.safestring.mark_safe(ret)

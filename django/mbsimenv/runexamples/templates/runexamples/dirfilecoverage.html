@@ -1,7 +1,6 @@
 {% extends "base/base.html" %}
 
 {% load static %}
-{% load octicons %}
 
 {% block title %}MBSim runexamples Coverage: {{run.buildType}}{% endblock %}
 
@@ -23,7 +22,7 @@
   <dt class="col-2">Navigate</dt>
   <dd class="col-10">
     <a class="btn btn-info btn-xs" href="{% url "runexamples:run" run.id %}">
-      {% octicon "chevron-up" %} examples
+      <i class="fa-solid fa-chevron-up"></i> examples
     </a>
   </dd>
 </dl>

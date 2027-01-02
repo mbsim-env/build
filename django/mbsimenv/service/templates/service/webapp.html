@@ -1,4 +1,3 @@
-{% load octicons %}
 {% load static %}
 
 <!DOCTYPE html>
@@ -129,14 +128,14 @@
     </script>
     <canvas id="noVNC_canvas" width="1" height="1">
       <div class="card bg-danger">
-        <div class="card-header">{% octicon "stop" %}&nbsp;Error message</div>
+        <div class="card-header"><i class="fa-solid fa-circle-exclamation"></i>&nbsp;Error message</div>
           Your browser does not support Canvas.
         <div class="card-body">
         </div>
       </div>
     </canvas>
     <div id="STATUSPANEL" class="card bg-info" style="margin: 1em;">
-      <div class="card-header">{% octicon "info" %}&nbsp;Status message</div>
+      <div class="card-header"><i class="fa-solid fa-circle-info"></i>&nbsp;Status message</div>
       <div class="card-body text-center">
         <div id="STATUSMSG">
           <p><b>Connecting to Web-Application</b></p>

@@ -13,7 +13,6 @@ import math
 import os
 import datetime
 import requests
-from octicons.templatetags.octicons import octicon
 
 # maps the current url to the proper run id url (without forwarding to keep the URL in the browser)
 @require_safe
@@ -215,8 +214,8 @@ class DataTableExample(base.views.DataTable):
     ret=""
     if ds.valgrinds.filter(programType__startswith=programTypePrefix).count()>0:
       ret+='''<div class="dropdown">
-                <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">valgrind {}</button>
-                <div class="dropdown-menu">'''.format(octicon("triangle-down"))
+                <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">valgrind <i class="fa-solid fa-caret-down"></i></button>
+                <div class="dropdown-menu">'''
       for vg in ds.valgrinds.filter(programType__startswith=programTypePrefix):
         valgrindNrErrors=runexamples.models.Valgrind.objects.get(id=vg.id).errorsErrors
         valgrindNrWarnings=runexamples.models.Valgrind.objects.get(id=vg.id).errorsWarnings
@@ -235,13 +234,13 @@ class DataTableExample(base.views.DataTable):
 
   def colData_run(self, ds):
     if ds.runResult==runexamples.models.Example.RunResult.PASSED:
-      icon='<span class="text-success">'+octicon("check")+'</span>'
+      icon='<span class="text-success"><i class="fa-solid fa-check"></i></span>'
       text="passed"
     elif ds.runResult==runexamples.models.Example.RunResult.WARNING:
-      icon='<span class="text-danger">'+octicon("stop")+'</span>'
+      icon='<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>'
       text="other failure"
     elif ds.runResult==runexamples.models.Example.RunResult.FAILED:
-      icon='<span class="text-danger">'+octicon("stop")+'</span>'
+      icon='<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>'
       text="failed"
     else:
       icon=""
@@ -318,14 +317,14 @@ class DataTableExample(base.views.DataTable):
                    self.run.build_run.openmbvBranch=="master" and self.run.build_run.mbsimBranch=="master" else ""
     if ds.resultFiles.count()==0:
       ret='<span class="float-left"><span class="text-warning">%s</span>&nbsp;no reference</span>%s'%\
-          (octicon("alert"), refCheckbox)
+          ('<i class="fa-solid fa-triangle-exclamation"></i>', refCheckbox)
     elif ds.resultsFailed==0:
       ret='<span class="float-left"><span class="text-success">%s</span>&nbsp;<a href="%s">passed '\
-          '</a></span>'%(octicon("check"), refUrl)
+          '</a></span>'%('<i class="fa-solid fa-check"></i>', refUrl)
     else:
       ret='<span class="float-left"><span class="text-danger">%s</span>&nbsp;<a href="%s">failed '\
           '<span class="badge badge-secondary">%d</span></a></span>%s'%\
-          (octicon("stop"), refUrl, ds.resultsFailed, refCheckbox)
+          ('<i class="fa-solid fa-circle-exclamation"></i>', refUrl, ds.resultsFailed, refCheckbox)
     return ret
   def colClass_ref(self, ds):
     if ds.resultFiles.count()==0:
@@ -383,10 +382,10 @@ class DataTableExample(base.views.DataTable):
   def colData_dep(self, ds):
     if ds.deprecatedNr is not None and ds.deprecatedNr>0:
       url=django.urls.reverse('base:textFieldFromDB', args=["runexamples", "Example", ds.id, "runOutput"])
-      return octicon("alert")+'&nbsp;<a href="%s"><span class="badge badge-secondary">%d</span> found</a></td>'%\
+      return '<i class="fa-solid fa-triangle-exclamation"></i>&nbsp;<a href="%s"><span class="badge badge-secondary">%d</span> found</a></td>'%\
         (url, ds.deprecatedNr)
     else:
-      return '<span class="text-success">'+octicon("check")+'</span>&nbsp;none'
+      return '<span class="text-success"><i class="fa-solid fa-check"></i></span>&nbsp;none'
   def colClass_dep(self, ds):
     if ds.deprecatedNr is not None and ds.deprecatedNr>0:
       return 'table-warning'
@@ -401,11 +400,11 @@ class DataTableExample(base.views.DataTable):
       return ""
     nrFailed=ds.xmlOutputs.filterFailed().count()
     if nrFailed==0:
-      icon='<span class="text-success">'+octicon("check")+'</span>'
+      icon='<span class="text-success"><i class="fa-solid fa-check"></i></span>'
       text="valid"
       nr=nrAll
     else:
-      icon='<span class="text-danger">'+octicon("stop")+'</span>'
+      icon='<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>'
       text="failed"
       nr=nrFailed
     url=django.urls.reverse('runexamples:xmloutput', args=[ds.id])
@@ -468,10 +467,10 @@ class DataTableValgrindError(base.views.DataTable):
     dropdown=django.utils.html.format_html(
    '''<span class="dropdown">
         <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">
-          supp&nbsp;{}
+          supp&nbsp;<i class="fa-solid fa-caret-down"></i>
         </button>
         <pre class="dropdown-menu" style="padding-left: 0.5em; padding-right: 0.5em;">{}</pre>
-      </span><br/>''', octicon("triangle-down"), ds.suppressionRawText)
+      </span><br/>''', ds.suppressionRawText)
     return base.helper.tooltip(
       django.utils.safestring.mark_safe(str(dropdown)+str(self.vertText(ds.kind, True, 24))),
       "runexamples/ValgrindError: id=%s"%(ds.id))
@@ -602,9 +601,9 @@ class DataTableXMLOutput(base.views.DataTable):
   def colData_result(self, ds):
     url=django.urls.reverse('base:textFieldFromDB', args=["runexamples", "XMLOutput", ds.id, "resultOutput"])
     if ds.resultOK:
-      return '<span class="text-success">'+octicon("check")+'</span>&nbsp;<a href="%s">passed</a>'%(url)
+      return '<span class="text-success"><i class="fa-solid fa-check"></i></span>&nbsp;<a href="%s">passed</a>'%(url)
     else:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;<a href="%s">failed</a>'%(url)
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;<a href="%s">failed</a>'%(url)
   def colSortKey_result(self, ds):
     return ds.resultOK
   def colClass_result(self, ds):
@@ -662,9 +661,9 @@ class DataTableCompareResult(base.views.DataTable):
 
   def colData_dataset(self, ds):
     if ds.result==runexamples.models.CompareResult.Result.FILENOTINCUR:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;[file not in cur]'
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;[file not in cur]'
     if ds.result==runexamples.models.CompareResult.Result.FILENOTINREF:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;[file not in ref]'
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;[file not in ref]'
     return django.utils.html.escape(ds.dataset)
   def colClass_dataset(self, ds):
     if ds.result==runexamples.models.CompareResult.Result.FILENOTINCUR or ds.result==runexamples.models.CompareResult.Result.FILENOTINREF:
@@ -675,9 +674,9 @@ class DataTableCompareResult(base.views.DataTable):
     if ds.result==runexamples.models.CompareResult.Result.FILENOTINCUR or ds.result==runexamples.models.CompareResult.Result.FILENOTINREF:
       return ''
     if ds.result==runexamples.models.CompareResult.Result.DATASETNOTINCUR:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;[dataset not in cur]'
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;[dataset not in cur]'
     if ds.result==runexamples.models.CompareResult.Result.DATASETNOTINREF:
-      return '<span class="text-danger">'+octicon("stop")+'</span>&nbsp;[dataset not in ref]'
+      return '<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;[dataset not in ref]'
     return django.utils.html.escape(ds.label)
   def colClass_label(self, ds):
     if ds.result==runexamples.models.CompareResult.Result.FILENOTINCUR or ds.result==runexamples.models.CompareResult.Result.FILENOTINREF:
@@ -691,8 +690,8 @@ class DataTableCompareResult(base.views.DataTable):
        ds.result==runexamples.models.CompareResult.Result.DATASETNOTINCUR or ds.result==runexamples.models.CompareResult.Result.DATASETNOTINREF:
       return ''
     url=django.urls.reverse('runexamples:differenceplot', args=[ds.id])
-    prefixDanger ='<span class="text-danger">' +octicon("stop")+'</span>&nbsp;'
-    prefixSuccess='<span class="text-success">'+octicon("stop")+'</span>&nbsp;'
+    prefixDanger ='<span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;'
+    prefixSuccess='<span class="text-success"><i class="fa-solid fa-circle-exclamation"></i></span>&nbsp;'
     if ds.result==runexamples.models.CompareResult.Result.LABELNOTINCUR:
       return prefixDanger+'<a href="%s">[label not in cur]</a>'%(url)
     if ds.result==runexamples.models.CompareResult.Result.LABELNOTINREF:
@@ -955,10 +954,10 @@ class DirFileCoverage(base.views.Base):
         rate=1 if totalLines==0 else coveredLines/totalLines
         color=base.helper.lcovColor(rate)
         if len(treenode_children_p[CHILDREN])==0:
-          icon=octicon("file", height="16")
+          icon='<i class="fa-solid fa-file" style="font-size: 16px"></i>'
           href=django.urls.reverse('runexamples:filecoverage', args=[self.run.id, prefixIdx, treenode_children_p[ABSFILE]])
         else:
-          icon=octicon("file-directory", height="16")
+          icon='<i class="fa-solid fa-folder" style="font-size: 16px"></i>'
           href=None
         if indent-prefixIdx+1>=0:
           htmltree.append({

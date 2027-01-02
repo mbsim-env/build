@@ -39,9 +39,8 @@ class RobotsAndBasePageTests(TestCase):
     response = self.client.post("/robots.txt")
     self.assertEqual(response.status_code, 405)
 
-  def test_impressum_and_octicons_pages(self):
+  def test_impressum_page(self):
     self.assertEqual(self.client.get(reverse("base:impressum")).status_code, 200)
-    self.assertEqual(self.client.get(reverse("base:list_octicons")).status_code, 200)
 
   def test_user_profile_anonymous(self):
     response = self.client.get("/accounts/profile/")
@@ -214,7 +213,7 @@ class UserProfileSocialAccountTests(TestCase):
       "allauth.socialaccount.models.SocialAccount.get_avatar_url",
       return_value="https://avatars.example/u1.png",
     ):
-      response = client.get(reverse("base:list_octicons"))
+      response = client.get(reverse("base_userprofile"))
     self.assertEqual(response.status_code, 200)
     self.assertContains(response, "https://avatars.example/u1.png")
 

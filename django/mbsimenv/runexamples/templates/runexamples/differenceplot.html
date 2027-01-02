@@ -1,7 +1,6 @@
 {% extends "base/base.html" %}
 
 {% load static %}
-{% load octicons %}
 
 {% block title %}Difference Plot: {{compareResult.compareResultFile.example.run.buildType}}{% endblock %}
 
@@ -26,22 +25,22 @@
   <dt class="col-2">Navigate</dt>
   <dd class="col-10">
     <a class="btn btn-info btn-xs" href="?previous=1">
-      {% octicon "chevron-left" %} previous
+      <i class="fa-solid fa-chevron-left"></i> previous
     </a>
     <a class="btn btn-info btn-xs" href="?next=1">
-      {% octicon "chevron-right" %} next
+      <i class="fa-solid fa-chevron-right"></i> next
     </a>
     <a class="btn btn-info btn-xs" href="?current=1">
-      {% octicon "chevron-right" %}{% octicon "chevron-right" %} current
+      <i class="fa-solid fa-chevron-right"></i><i class="fa-solid fa-chevron-right"></i> current
     </a>
     <a class="btn btn-info btn-xs" href="{% url "runexamples:compareresult" compareResult.compareResultFile.example.id %}">
-      {% octicon "chevron-up" %} compare result
+      <i class="fa-solid fa-chevron-up"></i> compare result
     </a>
   </dd>
 </dl>
 <p>
-  {% octicon "info" %} A result differs if at least at one time point the absolute tolerance and the relative tolerance is larger then the requested.<br/>
-  {% octicon "info" %} Drag out a rectangle to zoom in. Use Ctrl and dragging to pan the view.
+  <i class="fa-solid fa-circle-info"></i> A result differs if at least at one time point the absolute tolerance and the relative tolerance is larger then the requested.<br/>
+  <i class="fa-solid fa-circle-info"></i> Drag out a rectangle to zoom in. Use Ctrl and dragging to pan the view.
 </p>
 <div id="signal"></div>
 <div id="signalAbs"></div>

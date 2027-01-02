@@ -224,8 +224,8 @@ class FeedTests(TestCase):
     self.assertIn("Examples failed: linux64-ci", content)
     self.assertIn("&amp;lt;author&amp;gt;", content)
     self.assertIn("&amp;lt;message&amp;gt;", content)
-    self.assertIn("octiconpng/gear.png", content)
-    self.assertIn("octiconpng/beaker.png", content)
+    self.assertIn("iconpng/gear.png", content)
+    self.assertIn("iconpng/beaker.png", content)
 
     response = self.client.head(reverse("service:feed"))
     self.assertEqual(response.status_code, 200)

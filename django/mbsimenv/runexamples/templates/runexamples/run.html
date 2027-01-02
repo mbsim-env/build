@@ -1,7 +1,6 @@
 {% extends "base/base.html" %}
 
 {% load static %}
-{% load octicons %}
 
 {% block title %}MBSim runexamples Results: {{run.buildType}}{% endblock %}
 
@@ -23,7 +22,7 @@
   <dd class="col-10">
     {% if allBuildTypesPerSHA or allBuildTypesPerBranch %}
       <div class="dropdown">
-        <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">{{runBuildTypeIcon}} {{run.buildType}} {% octicon "triangle-down" %}</button>
+        <button class="btn btn-secondary btn-xs" type="button" data-toggle="dropdown">{{runBuildTypeIcon}} {{run.buildType}} <i class="fa-solid fa-caret-down"></i></button>
         <div class="dropdown-menu" style="padding:1.5em;">
           {% if allBuildTypesPerSHA %}
             <table class="table table-hover table-bordered table-sm">
@@ -68,7 +67,7 @@
   <dt class="col-2">Called command</dt>
   <dd class="col-10">
     <div class="dropdown">
-      <button class="btn btn-secondary btn-xs" type="button" id="calledCommandID" data-toggle="dropdown">show {% octicon "triangle-down" %}</button>
+      <button class="btn btn-secondary btn-xs" type="button" id="calledCommandID" data-toggle="dropdown">show <i class="fa-solid fa-caret-down"></i></button>
       <code class="dropdown-menu" style="padding:1.5em;">
         {{run.command}}
       </code>
@@ -87,17 +86,17 @@
   <dt class="col-2">Navigate</dt>
   <dd class="col-10">
     <a class="btn btn-info btn-xs" href="?previous=1">
-      {% octicon "chevron-left" %} previous
+      <i class="fa-solid fa-chevron-left"></i> previous
     </a>
     <a class="btn btn-info btn-xs" href="?next=1">
-      {% octicon "chevron-right" %} next
+      <i class="fa-solid fa-chevron-right"></i> next
     </a>
     <a class="btn btn-info btn-xs" href="?current">
-      {% octicon "chevron-right" %}{% octicon "chevron-right" %} current
+      <i class="fa-solid fa-chevron-right"></i><i class="fa-solid fa-chevron-right"></i> current
     </a>
     {% if run.build_run %}
       <a class="btn btn-info btn-xs" href="{% url "builds:run" run.build_run.id %}">
-        {% octicon "chevron-up" %} build
+        <i class="fa-solid fa-chevron-up"></i> build
       </a>
     {% endif %}
   </dd>
@@ -105,25 +104,25 @@
 <hr/>
 <h2>Examples</h2>
 <p>
-  {% octicon "info" %}A example with grey text is a example which may fail and is therefore not reported as an error in the Atom feed.
+  <i class="fa-solid fa-circle-info"></i>A example with grey text is a example which may fail and is therefore not reported as an error in the Atom feed.
 </p>
 <table id="exampleTable" class="table table-striped table-hover table-bordered table-sm w-100">
   <thead>
     <tr>
-      <th>{% octicon "file-directory" %}&nbsp;Example</th>
-      <th>{% octicon "code" %}&nbsp;Run</th>
-      <th>{% octicon "clock" %}&nbsp;Time</th>
-      <th>{% octicon "clock" %}&nbsp;Ref. Time</th>
-      <th>{% octicon "browser" %}&nbsp;GUI Test</th>
+      <th><i class="fa-solid fa-folder"></i>&nbsp;Example</th>
+      <th><i class="fa-solid fa-code"></i>&nbsp;Run</th>
+      <th><i class="fa-solid fa-clock"></i>&nbsp;Time</th>
+      <th><i class="fa-solid fa-clock"></i>&nbsp;Ref. Time</th>
+      <th><i class="fa-solid fa-window-maximize"></i>&nbsp;GUI Test</th>
       <th>
-        <span class="float-left">{% octicon "search" %}&nbsp;Ref.</span>
+        <span class="float-left"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;Ref.</span>
         {% if enableUpdate %}
           <span class="float-right">[update]</span>
         {% endif %}
       </th>
-      <th>{% octicon "device-desktop" %}&nbsp;Webapp</th>
-      <th>{% octicon "report" %}&nbsp;Depr.</th>
-      <th>{% octicon "note" %}&nbsp;XML out.</th>
+      <th><i class="fa-solid fa-desktop"></i>&nbsp;Webapp</th>
+      <th><i class="fa-solid fa-comment"></i>&nbsp;Depr.</th>
+      <th><i class="fa-solid fa-rectangle-list"></i>&nbsp;XML out.</th>
     </tr>
   </thead>
   <tbody>
@@ -134,7 +133,7 @@
   <h2 id="coverage">Code Coverage</h2>
   <div class="alert alert-{{ run.coverageOK|yesno:"success,danger" }}" role="alert">
     <span class="text-{{ run.coverageOK|yesno:"success,danger" }}">
-      {% if run.coverageOK %}{% octicon "check" %}{% else %}{% octicon "stop" %}{% endif %}
+      {% if run.coverageOK %}<i class="fa-solid fa-check"></i>{% else %}<i class="fa-solid fa-circle-exclamation"></i>{% endif %}
     </span>
     <a href="{% url "base:textFieldFromDB" "runexamples" "Run" run.id "coverageOutput" %}">
       {{ run.coverageOK|yesno:"Passed,Failed" }}: <span class="badge badge-secondary">{{run.coverageRate}}% coverage</span>

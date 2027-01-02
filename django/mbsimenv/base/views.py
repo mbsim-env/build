@@ -7,10 +7,8 @@ import json
 import functools
 import base
 import mimetypes
-import octicons
 import allauth
 import os
-from octicons.templatetags.octicons import octicon
 
 # basic view with header and footer
 class Base(django.views.generic.base.TemplateView):
@@ -30,7 +28,7 @@ class Base(django.views.generic.base.TemplateView):
     }
     if not self.request.user.is_authenticated:
       # nobody is logged in -> use dummy avatar
-      userAvatarEle=octicon("person", height="21")
+      userAvatarEle=django.utils.html.format_html('<i class="fa-solid fa-user" style="font-size: 21px"></i>')
     else:
       # someone is logged in
       try:
@@ -39,7 +37,7 @@ class Base(django.views.generic.base.TemplateView):
         userAvatarEle=django.utils.html.format_html('<img height="21em" src="{}"/>', avatarUrl)
       except allauth.socialaccount.models.SocialAccount.DoesNotExist:
         # its not a social account (github) -> use dummy avatar
-        userAvatarEle=octicon("person", height="21")
+        userAvatarEle=django.utils.html.format_html('<i class="fa-solid fa-user" style="font-size: 21px"></i>')
     context['userAvatarEle']=userAvatarEle
     return context
 
@@ -184,14 +182,6 @@ class Impressum(Base):
     context=super().get_context_data(**kwargs)
     context["navbar"]["home"]=True
 
-# dummy http page just to display all available octicons
-class ListOcticons(Base):
-  template_name='base/octicons.html'
-  def get_context_data(self, **kwargs):
-    context=super().get_context_data(**kwargs)
-    context['OCTICON_DATA']=octicons.templatetags.OCTICON_DATA
-    return context
-
 # the user profile page
 class LocalLogin(Base):
   template_name='base/locallogin.html'
@@ -212,7 +202,7 @@ class UserProfile(Base):
     context["navbar"]["buildsystem"]=True
     if not self.request.user.is_authenticated:
       # nobody is logged in -> use large dummy avatar; no social user available
-      userLargeAvatarEle=octicon("person", height="125")
+      userLargeAvatarEle=django.utils.html.format_html('<i class="fa-solid fa-user" style="font-size: 125px"></i>')
       socialUser=None
     else:
       try:
@@ -223,7 +213,7 @@ class UserProfile(Base):
       except allauth.socialaccount.models.SocialAccount.DoesNotExist:
         # its not a social account (github) -> use large dummy avatar; no social user available
         socialUser=None
-        userLargeAvatarEle=octicon("person", height="125")
+        userLargeAvatarEle=django.utils.html.format_html('<i class="fa-solid fa-user" style="font-size: 125px"></i>')
     if context["githubLogin"]:
       context["clientID"]=allauth.socialaccount.models.SocialApp.objects.get(provider="github").client_id
       context["userLargeAvatarEle"]=userLargeAvatarEle

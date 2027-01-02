@@ -1,7 +1,6 @@
 {% extends "base/base.html" %}
 
 {% load static %}
-{% load octicons %}
 
 {% block title %}User Profile{% endblock %}
 
@@ -9,7 +8,7 @@
 
 {% if view.request.user.is_authenticated and githubLogin %}
 
-  <h1>Logged in as {% octicon "mark-github" height="38" %} {% octicon "logo-github" height="38" %} User <strong>{{ view.request.user.username }}</strong></h1>
+  <h1>Logged in as <i class="fa-brands fa-github" style="font-size: 38px"></i> GitHub User <strong>{{ view.request.user.username }}</strong></h1>
   
   <div style="margin-right:0em;" class="row">
     <span class="col-3">
@@ -31,14 +30,14 @@
 
   {% if githubUserInMbsimenv %}
     <div style="margin-top: 2em;" class="alert alert-success" role="alert">
-      <span class="text-success">{% octicon "check" %}</span>
-      You are a member of the Github organization {% octicon "organization" %} mbsim-env. You can make changes using this acount.
+      <span class="text-success"><i class="fa-solid fa-check"></i></span>
+      You are a member of the Github organization <i class="fa-solid fa-users"></i> mbsim-env. You can make changes using this acount.
     </div>
   {% else %}
     <div style="margin-top: 2em;" class="alert alert-warning" role="alert">
-      <span class="text-warning">{% octicon "alert" %}</span>
+      <span class="text-warning"><i class="fa-solid fa-triangle-exclamation"></i></span>
       You have not the appropriate Github rights to make changes using this account. You are not a member of the Github organization
-      {% octicon "organization" %} mbsim-env. This account will NOT provide you with any additional feature.
+      <i class="fa-solid fa-users"></i> mbsim-env. This account will NOT provide you with any additional feature.
       You can/should log out again.
     </div>
   {% endif %}
@@ -73,7 +72,7 @@
   <p>This side stores your username and a hashed password.</p>
 
   <div style="margin-top: 2em;" class="alert alert-success" role="alert">
-    <span class="text-success">{% octicon "check" %}</span>
+    <span class="text-success"><i class="fa-solid fa-check"></i></span>
     Any local user can make changes, so you can make changes using this acount.
   </div>
 
@@ -94,17 +93,17 @@
 
   <div style="margin-right:0em;" class="row">
     <span class="col-2">
-      {% octicon "unverified" height="100" %}
+      <i class="fa-solid fa-circle-question" style="font-size: 100px"></i>
     </span>
 
     <span class="col-10">
       <p>You are currently not logged in to this system.</p>
-      <p>Browse this side anonymously starting at <a href="{% url 'service:home' %}">{% octicon "home" %} home</a>,</p>
+      <p>Browse this side anonymously starting at <a href="{% url 'service:home' %}"><i class="fa-solid fa-house"></i> home</a>,</p>
       {% if githubLogin %}
-        <p>or <a href="{% url 'githubloginpage' %}">{% octicon "sign-in" %} login</a> using a
-              <a href="https://github.com/">{% octicon "logo-github" %}</a> account.</p>
+        <p>or <a href="{% url 'githubloginpage' %}"><i class="fa-solid fa-right-to-bracket"></i> login</a> using a
+              <a href="https://github.com/">GitHub</a> account.</p>
       {% else %}
-        <p>or <a href="{% url 'localloginpage' %}">{% octicon "sign-in" %} login</a> using a
+        <p>or <a href="{% url 'localloginpage' %}"><i class="fa-solid fa-right-to-bracket"></i> login</a> using a
               local account.</p>
       {% endif %}
     </span>

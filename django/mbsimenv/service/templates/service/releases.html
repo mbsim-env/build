@@ -1,7 +1,6 @@
 {% extends "base/base.html" %}
 
 {% load static %}
-{% load octicons %}
 
 {% block head %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/css/all.min.css" integrity="sha256-DfWjNxDkM94fVBWx1H5BMMp0Zq7luBlV8QRcSES7s+0=" crossorigin="anonymous">
@@ -18,11 +17,11 @@
 <table style="width:auto;" class="table table-striped table-hover table-bordered table-sm">
   <thead>
     <tr>
-      <th>{% octicon "kebab-vertical" %}&nbsp;Platform</th>
-      <th>{% octicon "kebab-horizontal" %}&nbsp;Version</th>
-      <th>{% octicon "clock" %}&nbsp;Created at</th>
-      <th>{% octicon "desktop-download" %}&nbsp;Download</th>
-      <th>{% octicon "text-size" %}&nbsp;Size</th>
+      <th><i class="fa-solid fa-ellipsis-vertical"></i>&nbsp;Platform</th>
+      <th><i class="fa-solid fa-ellipsis"></i>&nbsp;Version</th>
+      <th><i class="fa-solid fa-clock"></i>&nbsp;Created at</th>
+      <th><i class="fa-solid fa-download"></i>&nbsp;Download</th>
+      <th><i class="fa-solid fa-ruler-vertical"></i>&nbsp;Size</th>
       <th><small>DebugInfo</small></th>
     </tr>
   </thead>
@@ -53,7 +52,7 @@
 <p>Release notes for the MBSim-Environment are available in the release download
 under <code>mbsim-env/share/mbsim-env/RELEASENOTES.md</code>.
 The current release notes, including the notes for the next still unreleased version, are available
-<a href="https://github.com/mbsim-env/mbsim/blob/master/mbsimgui/RELEASENOTES.md">here&nbsp;{% octicon "link-external" %}</a></p>
+<a href="https://github.com/mbsim-env/mbsim/blob/master/mbsimgui/RELEASENOTES.md">here&nbsp;<i class="fa-solid fa-arrow-up-right-from-square"></i></a></p>
 
 <h2 style="margin-top: 5ex">Nightly Builds</h2>
 <p>The nightly build system of MBSim-Env generates each night a full build of MBSim using the current development state. Each official release is just a release of such an nightly build which is validated and done at a stable state. You can download the latest build here.</p>
@@ -75,11 +74,11 @@ The current release notes, including the notes for the next still unreleased ver
 <table style="width:auto;" class="table table-striped table-hover table-bordered table-sm">
   <thead>
     <tr>
-      <th>{% octicon "kebab-vertical" %}&nbsp;Platform</th>
-      <th>{% octicon "kebab-horizontal" %}&nbsp;Version</th>
-      <th>{% octicon "clock" %}&nbsp;Created at</th>
-      <th>{% octicon "desktop-download" %}&nbsp;Download</th>
-      <th>{% octicon "text-size" %}&nbsp;Size</th>
+      <th><i class="fa-solid fa-ellipsis-vertical"></i>&nbsp;Platform</th>
+      <th><i class="fa-solid fa-ellipsis"></i>&nbsp;Version</th>
+      <th><i class="fa-solid fa-clock"></i>&nbsp;Created at</th>
+      <th><i class="fa-solid fa-download"></i>&nbsp;Download</th>
+      <th><i class="fa-solid fa-ruler-vertical"></i>&nbsp;Size</th>
       <th><small>DebugInfo</small></th>
     </tr>
   </thead>
